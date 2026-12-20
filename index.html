@@ -1761,13 +1761,6 @@ function renderFiles(files) {
             </button>
 
             <button
-              class="btn btn-dark"
-              onclick="downloadFile('${escapeHtml(file.id)}')"
-            >
-              Download
-            </button>
-
-            <button
               class="btn btn-red"
               onclick="deleteFile('${escapeHtml(file.id)}')"
             >
@@ -2140,6 +2133,7 @@ uploadForm.addEventListener(
    ========================================================= */
 
 async function downloadFile(id) {
+  alert("Helpers cannot download PDFs. Ask the owner."); return;
 
   const file =
     allFiles.find(
