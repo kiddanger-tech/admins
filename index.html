@@ -1,282 +1,3749 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Plain Guide to HTML</title>
-<style>
-  body {
-    margin: 0;
-    background: #faf7f0;
-    color: #222;
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 18px;
-    line-height: 1.65;
-  }
-  header {
-    border-bottom: 2px solid #222;
-    padding: 14px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 28px;
-    background: #faf7f0;
-    position: sticky;
-    top: 0;
-  }
-  header strong { font-size: 1.1rem; letter-spacing: .02em; }
-  header a {
-    color: #222;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: .85rem;
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-  }
-  header a:hover { border-bottom-color: #c2410c; }
-  main { max-width: 720px; margin: 0 auto; padding: 30px 20px 80px; }
-  h1 { font-size: 2.4rem; line-height: 1.15; margin: 30px 0 10px; }
-  h2 {
-    font-size: 1.55rem;
-    margin: 60px 0 10px;
-    padding-top: 14px;
-    border-top: 1px solid #bbb;
-  }
-  h3 { font-size: 1.1rem; margin: 26px 0 4px; }
-  p { margin: 0 0 14px; }
-  .lead { font-size: 1.15rem; color: #444; }
-  code {
-    font-family: Consolas, "Courier New", monospace;
-    background: #ece6d6;
-    padding: 1px 5px;
-    font-size: .9em;
-  }
-  pre {
-    background: #1f1d1a;
-    color: #f0ead8;
-    padding: 14px 16px;
-    overflow-x: auto;
-    font-size: .85rem;
-    line-height: 1.5;
-    margin: 12px 0 0;
-  }
-  pre code { background: none; padding: 0; font-size: inherit; }
-  .result {
-    border: 1px solid #222;
-    padding: 12px 16px;
-    margin: 0 0 20px;
-    background: #fff;
-    font-size: 1rem;
-  }
-  .label {
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: .7rem;
-    text-transform: uppercase;
-    letter-spacing: .08em;
-    color: #777;
-    margin: 12px 0 3px;
-  }
-  .note {
-    border-left: 4px solid #c2410c;
-    padding: 4px 0 4px 14px;
-    margin: 20px 0;
-    color: #444;
-  }
-  table.demo { border-collapse: collapse; }
-  table.demo th, table.demo td { border: 1px solid #222; padding: 4px 12px; text-align: left; }
-  #editor { width: 100%; height: 220px; box-sizing: border-box;
-    font-family: Consolas, "Courier New", monospace; font-size: .85rem;
-    padding: 10px; border: 1px solid #222; background: #fff; resize: vertical; }
-  #preview { width: 100%; height: 220px; border: 1px solid #222; background: #fff; margin-top: 10px; }
-  footer { border-top: 2px solid #222; padding: 20px; text-align: center; font-size: .9rem; color: #555; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Busy Brains Helper</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --stone: #1c1a17;
+      --muted: #716b62;
+      --sand: #ece6da;
+      --card: #f7f3eb;
+      --clay: #a8623f;
+      --green: #2f6b4f;
+      --red: #9b3d32;
+      --border: #d8d0c2;
+      --white: #ffffff;
+      --shadow: 0 10px 30px rgba(28, 26, 23, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--sand);
+      color: var(--stone);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================
+       LOGIN
+    ========================= */
+
+    #inviteScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    #inviteScreen .login-card { max-width: 560px; }
+    .agree-box { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: #fff; margin: 10px 0; }
+    .or-line { text-align: center; color: #8a8478; font-size: 13px; margin: 14px 0 10px; }
+    .btn-google { width: 100%; background: #fff; color: #1c1a17; border: 1px solid var(--border); font-weight: 700; }
+    .perm-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
+    input[type="checkbox"] { width: 18px; height: 18px; flex: none; padding: 0; margin: 0; }
+    .perm-grid label, #inviteScreen label, #smsSection label { font-weight: 500; text-align: left; }
+    .perm-grid label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
+    .team-row { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 8px 0; background: #fff; }
+    .who-badge { font-size: 12px; opacity: .85; margin-right: 10px; }
+    #loginScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 30px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .logo {
+      font-size: 30px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .tagline {
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--white);
+      border-radius: 12px;
+      padding: 13px;
+      outline: none;
+      color: var(--stone);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--clay);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 17px;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--clay);
+      color: white;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-dark {
+      background: var(--stone);
+      color: white;
+    }
+
+    .btn-light {
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--stone);
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .message.error {
+      display: block;
+      background: #f8e5e2;
+      color: var(--red);
+    }
+
+    .message.success {
+      display: block;
+      background: #e3f0e8;
+      color: var(--green);
+    }
+
+    /* =========================
+       APP
+    ========================= */
+
+    #app {
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--stone);
+      color: white;
+      padding: 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: #cfc8bd;
+      margin-top: 3px;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: 1px solid #625e58;
+      color: white;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px 15px 50px;
+    }
+
+    /* =========================
+       STATS
+    ========================= */
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 15px;
+    }
+
+    .stat-number {
+      font-size: 25px;
+      font-weight: 800;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* =========================
+       SECTIONS
+    ========================= */
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(28, 26, 23, 0.03);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 13px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    /* =========================
+       PDF LIST
+    ========================= */
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .toolbar input {
+      flex: 1;
+    }
+
+    .pdf-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .pdf-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .pdf-title {
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 7px;
+      word-break: break-word;
+    }
+
+    .pdf-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .badge {
+      background: var(--sand);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .actions .btn {
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 30px 15px;
+      color: var(--muted);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+    }
+
+
+    /* =========================
+       PREMIUM
+    ========================= */
+
+    .badge.premium {
+      background: #fff3cf;
+      border-color: #f0dc9a;
+      color: #7a5a00;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .check-row input {
+      width: auto;
+      margin: 0;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 26, 23, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .row .form-group {
+      flex: 1;
+      min-width: 130px;
+      margin-bottom: 0;
+    }
+
+    .code-box {
+      font-family: monospace;
+      min-height: 110px;
+    }
+
+    .code-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .code-row code {
+      font-weight: 700;
+    }
+
+    .code-row span {
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .code-used code {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* =========================
+       RESPONSIVE
+    ========================= */
+
+    @media (max-width: 600px) {
+      .stats {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat {
+        padding: 11px;
+      }
+
+      .stat-number {
+        font-size: 21px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .full {
+        grid-column: auto;
+      }
+
+      .header-inner {
+        align-items: flex-start;
+      }
+
+      .header-title {
+        font-size: 19px;
+      }
+
+      .logout-btn {
+        font-size: 12px;
+      }
+    }
+
+    .lq-card{border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0;background:var(--white)}
+    .lq-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+    .lq-head select{width:auto}
+    .lq-tools{margin-left:auto;display:flex;gap:6px}
+    .lq-tools button,.lq-mini{border:1px solid var(--border);background:var(--card);border-radius:8px;padding:5px 9px;font-weight:700;cursor:pointer}
+    .lq-optrow{display:flex;gap:8px;align-items:center;margin:6px 0}
+    .lq-optrow input[type=radio]{width:auto;flex:none}
+    .lq-optrow .lq-opt{flex:1}
+    .lq-event{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0;background:var(--white)}
+    .lq-pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:800;background:var(--sand)}
+    .lq-pill.live{background:#fbe9e6;color:var(--red)}
+    .lq-pill.upcoming{background:#e7f3eb;color:var(--green)}
+    .lq-rowx{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border)}
+
+    .tr-round{border:2px solid var(--border);border-radius:16px;padding:14px;margin:14px 0;background:var(--card)}
+    .tr-hist{display:flex;gap:4px;align-items:flex-end;height:70px;margin:10px 0}
+    .tr-hist div{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:2px}
+    .tr-ok{color:var(--green);font-weight:800}.tr-no{color:var(--red);font-weight:800}
+
+    .tabbar{position:sticky;top:0;z-index:20;display:flex;gap:6px;overflow-x:auto;background:var(--sand);padding:10px 0;margin:0 0 14px;border-bottom:1px solid #ded7cb;-webkit-overflow-scrolling:touch}
+    .tabbar button{flex:0 0 auto;border:1px solid #ded7cb;background:#fff;color:#1c1a17;border-radius:999px;padding:9px 15px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+    .tabbar button.on{background:#a8623f;border-color:#a8623f;color:#fff}
+    .tabbar button small{opacity:.75;font-weight:600;margin-left:4px}
+    .section[data-tab].tab-off{display:none}
+  </style>
 </head>
+
 <body>
 
-<header>
-  <strong>A Plain Guide to HTML</strong>
-  <a href="#what">What it is</a>
-  <a href="#structure">Structure</a>
-  <a href="#text">Text</a>
-  <a href="#links">Links &amp; images</a>
-  <a href="#lists">Lists</a>
-  <a href="#forms">Forms</a>
-  <a href="#css">Adding style</a>
-  <a href="#mistakes">Mistakes</a>
-  <a href="#try">Try it</a>
-</header>
+  <!-- =========================
+       LOGIN SCREEN
+  ========================= -->
 
-<main>
+  <section id="loginScreen">
 
-<h1>How to write a web page with HTML</h1>
-<p class="lead">Every website you have ever opened is built on HTML. This page walks through the parts you need to write your own, with small examples you can copy.</p>
-<p>Presented by: <em>Your Name</em> &middot; <em>Course / Date</em></p>
+    <div class="login-card">
 
-<h2 id="what">What HTML is</h2>
-<p>HTML stands for HyperText Markup Language. It is not a programming language. It does not calculate or make decisions. It describes <em>what things are</em> on a page: this is a heading, this is a paragraph, this is a link.</p>
-<p>You write it in a plain text file, save it with the ending <code>.html</code>, and open it in a browser. That is all you need. No install, no special software. Notepad works.</p>
+      <div class="logo">Busy Brains</div>
 
-<div class="note">Three languages build most pages. HTML is the content, CSS is the look, JavaScript is the behavior. This guide covers HTML and a little CSS.</div>
+      <div class="tagline">
+        Admin Dashboard
+      </div>
 
-<h2 id="structure">The basic structure</h2>
-<p>Most of HTML is made of <strong>tags</strong>. A tag is a word inside angle brackets. Most tags come in pairs: one to open, one to close (with a slash). Together with what is between them, they are called an <strong>element</strong>.</p>
+      <form id="loginForm">
 
-<pre><code>&lt;!DOCTYPE html&gt;
-&lt;html&gt;
-  &lt;head&gt;
-    &lt;title&gt;My First Page&lt;/title&gt;
-  &lt;/head&gt;
-  &lt;body&gt;
-    &lt;h1&gt;Hello&lt;/h1&gt;
-    &lt;p&gt;This is my page.&lt;/p&gt;
-  &lt;/body&gt;
-&lt;/html&gt;</code></pre>
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input
+            id="loginEmail"
+            type="email"
+            placeholder="Admin email"
+            required
+          >
+        </div>
 
-<h3>What each part does</h3>
-<p><code>&lt;!DOCTYPE html&gt;</code> tells the browser this is modern HTML. <code>&lt;html&gt;</code> wraps everything. <code>&lt;head&gt;</code> holds information about the page, like the title shown on the browser tab. <code>&lt;body&gt;</code> holds everything people actually see.</p>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input
+            id="loginPassword"
+            type="password"
+            placeholder="Password"
+            required
+          >
+        </div>
 
-<h2 id="text">Headings, paragraphs and emphasis</h2>
-<p>Headings go from <code>&lt;h1&gt;</code> (biggest, most important) down to <code>&lt;h6&gt;</code>. Use one <code>&lt;h1&gt;</code> per page. Paragraphs use <code>&lt;p&gt;</code>.</p>
+        <button
+          id="loginButton"
+          class="btn btn-primary"
+          type="submit"
+        >
+          Login
+        </button>
 
-<pre><code>&lt;h1&gt;Main title&lt;/h1&gt;
-&lt;h2&gt;A section&lt;/h2&gt;
-&lt;p&gt;Some text with &lt;strong&gt;bold&lt;/strong&gt; and &lt;em&gt;italic&lt;/em&gt; words.&lt;/p&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result">
-  <h3 style="margin-top:0;font-size:1.5rem">Main title</h3>
-  <h4 style="margin:6px 0">A section</h4>
-  <p style="margin:0">Some text with <strong>bold</strong> and <em>italic</em> words.</p>
-</div>
+      </form>
 
-<p>One thing that surprises beginners: the browser ignores extra spaces and line breaks in your file. If you want a line break inside a paragraph, use <code>&lt;br&gt;</code>. If you want a new paragraph, use another <code>&lt;p&gt;</code>.</p>
+      <div class="hint" style="margin-top:10px;text-align:center">New admin? Use the email and password the owner sent you.</div>
 
-<h2 id="links">Links and images</h2>
-<p>Both use <strong>attributes</strong>, extra information placed inside the opening tag as <code>name="value"</code>.</p>
+      <div id="loginMessage" class="message"></div>
 
-<pre><code>&lt;a href="https://www.wikipedia.org"&gt;Go to Wikipedia&lt;/a&gt;
+    </div>
 
-&lt;img src="photo.jpg" alt="A group of students in a lab"&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result"><a href="https://www.wikipedia.org">Go to Wikipedia</a></div>
+  </section>
 
-<p><code>href</code> is where the link goes. <code>src</code> is the image file. The <code>alt</code> text is read aloud by screen readers and shown if the image fails to load, so always write something useful there. The image file must sit in the same folder as your HTML file, or you must give the correct path.</p>
+  <!-- FIRST LOGIN: CHOOSE YOUR OWN PASSWORD -->
+  <section id="pwScreen" class="hidden">
+    <div class="login-card">
+      <div class="logo">Busy Brains</div>
+      <div class="tagline">Choose your own password</div>
+      <div id="pwWho" class="hint"></div>
+      <div class="hint" style="margin:6px 0">The password the owner sent you was temporary. Choose a new one that only you know (at least 10 characters).</div>
+      <label>New password<input id="pwNew" type="password" autocomplete="new-password" minlength="10"></label>
+      <label>Repeat it<input id="pwNew2" type="password" autocomplete="new-password" minlength="10"></label>
+      <button id="pwSave" class="btn btn-primary" type="button">Save password and continue</button>
+      <button id="pwOut" class="btn btn-light" type="button" style="margin-top:8px;width:100%">Sign out</button>
+      <div id="pwMsg" class="message"></div>
+    </div>
+  </section>
 
-<h2 id="lists">Lists and tables</h2>
-<pre><code>&lt;ul&gt;
-  &lt;li&gt;Rice&lt;/li&gt;
-  &lt;li&gt;Beans&lt;/li&gt;
-&lt;/ul&gt;
+  <!-- AGREEMENT -->
+  <section id="inviteScreen" class="hidden">
+    <div class="login-card">
+      <div class="logo">Busy Brains</div>
+      <div class="tagline" id="invTitle">Admin agreement</div>
+      <div id="invWho" class="hint"></div>
+      <div id="invPerms" class="hint" style="margin:6px 0"></div>
+      <div class="agree-box" id="invBody"></div>
+      <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input id="invOk" type="checkbox" style="margin-top:4px"> <span>I have read this agreement and I agree to follow it.</span></label>
+      <button id="invAccept" class="btn btn-primary" type="button" disabled>Accept and continue</button>
+      <button id="invOut" class="btn btn-light" type="button" style="margin-top:8px;width:100%">Sign out</button>
+      <div id="invMsg" class="message"></div>
+    </div>
+  </section>
 
-&lt;ol&gt;
-  &lt;li&gt;Open Notepad&lt;/li&gt;
-  &lt;li&gt;Type your code&lt;/li&gt;
-&lt;/ol&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result">
-  <ul style="margin:0 0 8px"><li>Rice</li><li>Beans</li></ul>
-  <ol style="margin:0"><li>Open Notepad</li><li>Type your code</li></ol>
-</div>
-<p><code>&lt;ul&gt;</code> is a bulleted list, <code>&lt;ol&gt;</code> is numbered. Each item is an <code>&lt;li&gt;</code>.</p>
 
-<p>Tables are built row by row:</p>
-<pre><code>&lt;table&gt;
-  &lt;tr&gt;&lt;th&gt;Tag&lt;/th&gt;&lt;th&gt;Meaning&lt;/th&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;p&lt;/td&gt;&lt;td&gt;paragraph&lt;/td&gt;&lt;/tr&gt;
-  &lt;tr&gt;&lt;td&gt;a&lt;/td&gt;&lt;td&gt;link&lt;/td&gt;&lt;/tr&gt;
-&lt;/table&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result">
-  <table class="demo">
-    <tr><th>Tag</th><th>Meaning</th></tr>
-    <tr><td>p</td><td>paragraph</td></tr>
-    <tr><td>a</td><td>link</td></tr>
-  </table>
-</div>
-<p><code>&lt;tr&gt;</code> is a row, <code>&lt;th&gt;</code> a header cell, <code>&lt;td&gt;</code> a normal cell. Use tables for data, not for page layout.</p>
+  <!-- =========================
+       ADMIN APP
+  ========================= -->
 
-<h2 id="forms">Forms</h2>
-<p>Forms collect input from the user. The pieces are <code>&lt;input&gt;</code> fields, each with a <code>&lt;label&gt;</code>.</p>
-<pre><code>&lt;form&gt;
-  &lt;label for="name"&gt;Your name&lt;/label&gt;
-  &lt;input type="text" id="name"&gt;
+  <div id="app" class="hidden">
 
-  &lt;label for="grade"&gt;Grade&lt;/label&gt;
-  &lt;select id="grade"&gt;
-    &lt;option&gt;A&lt;/option&gt;
-    &lt;option&gt;B&lt;/option&gt;
-  &lt;/select&gt;
+    <header>
 
-  &lt;button type="submit"&gt;Send&lt;/button&gt;
-&lt;/form&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result">
-  <form onsubmit="return false">
-    <label for="n1">Your name</label>
-    <input type="text" id="n1">
-    <label for="g1" style="margin-left:10px">Grade</label>
-    <select id="g1"><option>A</option><option>B</option></select>
-    <button type="submit">Send</button>
-  </form>
-</div>
-<p>On its own, a form does not send the data anywhere useful. For that you need a server or a form service, which is beyond plain HTML.</p>
+      <div class="header-inner">
 
-<h2 id="css">Adding style with CSS</h2>
-<p>Plain HTML looks plain. CSS changes colors, fonts and spacing. The simplest way is a <code>&lt;style&gt;</code> block in the <code>&lt;head&gt;</code>.</p>
-<pre><code>&lt;head&gt;
-  &lt;style&gt;
-    body { font-family: Arial; background: #f4f4f4; }
-    h1   { color: darkred; }
-    .box { border: 2px solid black; padding: 10px; }
-  &lt;/style&gt;
-&lt;/head&gt;
-&lt;body&gt;
-  &lt;h1&gt;Styled title&lt;/h1&gt;
-  &lt;p class="box"&gt;A paragraph with a border.&lt;/p&gt;
-&lt;/body&gt;</code></pre>
-<div class="label">What the browser shows</div>
-<div class="result" style="background:#f4f4f4;font-family:Arial">
-  <div style="color:darkred;font-size:1.6rem;font-weight:bold;margin-bottom:8px">Styled title</div>
-  <div style="border:2px solid black;padding:10px">A paragraph with a border.</div>
-</div>
-<p>The part before the braces says <em>what</em> to style. A name with a dot, like <code>.box</code>, targets any element that has <code>class="box"</code>.</p>
+        <div>
+          <div class="header-title">
+            Busy Brains Admin
+          </div>
 
-<h2 id="mistakes">Mistakes everyone makes</h2>
-<h3>Forgetting to close a tag</h3>
-<p>If you open a <code>&lt;p&gt;</code> and never close it, the browser guesses, and the page can look wrong in odd ways.</p>
-<h3>Wrong file path for an image</h3>
-<p>If the picture does not show, check the file name, the capital letters, and the folder. <code>Photo.JPG</code> and <code>photo.jpg</code> are different files on many systems.</p>
-<h3>Saving as .txt</h3>
-<p>If your file is named <code>index.html.txt</code>, the browser shows your code as text instead of a page. Turn on file extensions to check.</p>
-<h3>Quotes</h3>
-<p>Use straight quotes <code>"</code> in attributes. Curly quotes copied from a word processor will break them.</p>
+          <div class="header-subtitle">
+            Manage the library, tournaments, live quizzes, payments and community
+          </div>
+        </div>
 
-<h2 id="try">Try it yourself</h2>
-<p>Edit the code below. The result updates as you type.</p>
-<textarea id="editor" spellcheck="false">&lt;h1&gt;My page&lt;/h1&gt;
-&lt;p&gt;Change this text and watch it update.&lt;/p&gt;
-&lt;ul&gt;
-  &lt;li&gt;First thing&lt;/li&gt;
-  &lt;li&gt;Second thing&lt;/li&gt;
-&lt;/ul&gt;
-&lt;a href="https://www.wikipedia.org"&gt;A link&lt;/a&gt;</textarea>
-<iframe id="preview" title="Live preview"></iframe>
+        <span id="whoBadge" class="who-badge"></span>
+        <button
+          id="logoutButton"
+          class="logout-btn"
+        >
+          Logout
+        </button>
 
-<h2>Where to go next</h2>
-<p>Build one small real page: a page about yourself, a hobby, or a school club. Look up any tag you are unsure about on MDN Web Docs (developer.mozilla.org), which is the standard reference. Then learn more CSS, and later JavaScript.</p>
+      </div>
 
-</main>
+    </header>
 
-<footer>Thank you. Questions?</footer>
+
+    <main>
+
+      <!-- STATS -->
+
+      <div class="stats">
+
+        <div class="stat">
+          <div
+            id="totalCount"
+            class="stat-number"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Total PDFs
+          </div>
+        </div>
+
+
+        <div class="stat">
+          <div
+            id="trialCount"
+            class="stat-number"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Trial Papers
+          </div>
+        </div>
+
+
+        <div class="stat">
+          <div
+            id="subjectCount"
+            class="stat-number"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Subjects
+          </div>
+        </div>
+
+
+        <div class="stat">
+          <div
+            id="premiumCount"
+            class="stat-number"
+          >
+            0
+          </div>
+
+          <div class="stat-label">
+            Premium PDFs
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- TABS -->
+      <nav class="tabbar" id="tabbar" aria-label="Admin sections">
+        <button type="button" data-go="library">📚 Library</button>
+        <button type="button" data-go="compete">🏆 Tournaments &amp; Live</button>
+        <button type="button" data-go="premium">💎 Premium</button>
+        <button type="button" data-go="community">💬 Community</button>
+        <button type="button" data-go="payments">💰 Payments</button>
+        <button type="button" data-go="email">📧 Email list</button>
+      </nav>
+
+      <!-- UPLOAD -->
+
+      <section class="section" data-tab="library">
+
+        <div class="section-title">
+          Upload PDF
+        </div>
+
+        <form id="uploadForm">
+
+          <div class="grid">
+
+            <div class="form-group">
+              <label for="title">
+                PDF Title
+              </label>
+
+              <input
+                id="title"
+                type="text"
+                placeholder="e.g. Chemistry WASSCE Trial Paper 2026"
+                required
+              >
+            </div>
+
+
+            <div class="form-group">
+              <label for="subject">
+                Subject
+              </label>
+
+              <select id="subject">
+
+                <option value="">
+                  Select subject
+                </option>
+
+                <option>Mathematics</option>
+                <option>Additional Mathematics</option>
+                <option>English</option>
+                <option>Physics</option>
+                <option>Chemistry</option>
+                <option>Biology</option>
+                <option>Integrated Science</option>
+                <option>Social Studies</option>
+                <option>ICT</option>
+                <option>Geography</option>
+                <option>Economics</option>
+                <option>Government</option>
+                <option>History</option>
+                <option>Agricultural Science</option>
+                <option>Business</option>
+                <option>French</option>
+                <option>Other</option>
+
+              </select>
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="type">
+                PDF Type
+              </label>
+
+              <select id="type">
+
+                <option value="Study Material">
+                  Study Material
+                </option>
+
+                <option value="WASSCE Trial Paper">
+                  WASSCE Trial Paper
+                </option>
+
+                <option value="Notes">
+                  Notes
+                </option>
+
+                <option value="Past Questions">
+                  Past Questions
+                </option>
+
+                <option value="Revision">
+                  Revision
+                </option>
+
+                <option value="Other">
+                  Other
+                </option>
+
+              </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+              <label for="pdfFile">
+                PDF File
+              </label>
+
+              <input
+                id="pdfFile"
+                type="file"
+                accept="application/pdf,.pdf"
+                required
+              >
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label class="check-row" for="isPremium">
+                <input id="isPremium" type="checkbox">
+                🔒 Premium (locked) PDF
+              </label>
+
+              <div id="premiumFields" class="hidden">
+                <div class="grid">
+
+                  <div class="form-group">
+                    <label for="price">Price in GH₵ (optional)</label>
+                    <input id="price" type="number" min="0" max="9999" step="0.01" placeholder="e.g. 5.00">
+                    <div class="hint">Shown to students. Leave empty for no price.</div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="pointsRequired">Points to unlock (optional)</label>
+                    <input id="pointsRequired" type="number" min="0" max="100000" step="1" placeholder="Empty = default">
+                    <div class="hint">Empty uses the default points below.</div>
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+
+
+            <div class="form-group full">
+
+              <label for="meta">
+                Description / Information
+              </label>
+
+              <textarea
+                id="meta"
+                placeholder="Example: WASSCE-style Chemistry practice questions for SHS students."
+              ></textarea>
+
+            </div>
+
+          </div>
+
+
+          <button
+            id="uploadButton"
+            class="btn btn-green"
+            type="submit"
+          >
+            Upload PDF
+          </button>
+
+        </form>
+
+        <div
+          id="uploadMessage"
+          class="message"
+        ></div>
+
+      </section>
+
+
+      <!-- PDF LIBRARY -->
+
+      <section class="section" data-tab="library">
+
+        <div class="section-title">
+          PDF Library
+        </div>
+
+        <div class="toolbar">
+
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search PDFs..."
+          >
+
+          <button
+            id="refreshButton"
+            class="btn btn-light"
+          >
+            Refresh
+          </button>
+
+        </div>
+
+
+        <div
+          id="pdfList"
+          class="pdf-list"
+        >
+
+          <div class="loading">
+            Loading PDFs...
+          </div>
+
+        </div>
+
+      </section>
+
+
+      <!-- TOURNAMENTS -->
+
+      <section class="section" data-tab="community" id="modSection">
+        <div class="section-title">Community moderation</div>
+        <div class="hint" style="margin:0 0 12px">Approve student questions and answers, review shared PDFs, and clean up live chat. Reported messages appear first.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-dark" type="button" data-mod="qa">Questions &amp; answers</button>
+          <button class="btn btn-light" type="button" data-mod="chat">Live chat</button>
+          <button class="btn btn-light" type="button" data-mod="pdf">Shared PDFs</button>
+          <select id="modRoom"><option value="">All rooms</option><option value="general">General</option><option value="maths">Maths</option><option value="science">Science</option><option value="gk">General Knowledge</option><option value="literature">Literature</option><option value="stem">STEM</option><option value="help">Homework help</option></select>
+        </div>
+        <div id="modMsg" class="message"></div>
+        <div id="modBody" style="margin-top:10px"></div>
+      </section>
+
+      <section class="section" data-tab="payments" id="paySection">
+        <div class="section-title">Payments (Moolre)</div>
+        <div class="hint" style="margin:0 0 12px">Money in, refunds and prize payouts for paid tournaments. Refunds are due when a tournament is cancelled (too few players) or someone paid but could not be registered.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="payTournament"></select>
+          <button id="payLoad" class="btn btn-dark" type="button">Load</button>
+          <button id="payRecheck" class="btn btn-light" type="button">Re-check pending transfers</button>
+        </div>
+        <div id="payMsg" class="message"></div>
+        <div id="payBody" class="hint" style="margin-top:10px"></div>
+      </section>
+
+      <section class="section" data-tab="email" id="emailSection">
+        <div class="section-title">Email list</div>
+        <div class="hint" style="margin:0 0 12px">Emails of students who signed in with Google. Copy them into the BCC box of your mail app, or download a CSV. Pick a tournament to get only its registered players (for reminders).</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="emTournament"><option value="">Everyone</option></select>
+          <button id="emLoad" class="btn btn-dark" type="button">Load list</button>
+          <button id="emCopy" class="btn btn-green" type="button" disabled>Copy all emails</button>
+          <button id="emCsv" class="btn btn-light" type="button" disabled>Download CSV</button>
+        </div>
+        <div id="emMsg" class="message"></div>
+        <textarea id="emBox" readonly style="width:100%;min-height:90px;margin-top:8px;font:12px monospace"></textarea>
+      </section>
+
+      <section class="section" data-tab="compete" id="tournamentSection">
+
+        <div class="section-title">Tournaments</div>
+        <div class="hint" style="margin:0 0 12px">Multi-round contests per field. Students register, play rounds, and are eliminated by your limit. You can change the limit during each break.</div>
+
+        <button id="trNew" class="btn btn-green" type="button">+ New tournament</button>
+        <div id="trMessage" class="message"></div>
+        <div id="trList" class="hint" style="margin-top:12px">Loading…</div>
+
+        <div id="trEditor" class="hidden" style="margin-top:18px;border-top:1px solid var(--border);padding-top:18px">
+          <div class="section-title" style="font-size:17px" id="trEditorTitle">New tournament</div>
+
+          <div class="grid">
+            <div class="form-group"><label for="trTitle">Title</label><input id="trTitle" type="text" maxlength="100" placeholder="e.g. December Maths Cup"></div>
+            <div class="form-group"><label for="trTrack">Field</label>
+              <select id="trTrack"><option value="maths">Mathematics</option><option value="science">Science</option><option value="gk">General Knowledge</option><option value="literature">Literature</option><option value="stem">STEM (robotics, ML, AI)</option></select></div>
+            <div class="form-group"><label for="trStart">Round 1 starts (your local time)</label><input id="trStart" type="datetime-local"></div>
+            <div class="form-group"><label for="trRegOpens">Registration opens (optional)</label><input id="trRegOpens" type="datetime-local"></div>
+            <div class="form-group"><label for="trMin">Minimum players (else cancelled)</label><input id="trMin" type="number" min="1" value="5"></div>
+            <div class="form-group"><label for="trMax">Participant limit (empty = no limit)</label><input id="trMax" type="number" min="2" placeholder="no limit"></div>
+            <div class="form-group"><label for="trFee">Entry fee in GH₵ (0 = free)</label><input id="trFee" type="number" min="0" step="0.5" value="0"></div>
+            <div class="form-group"><label for="trWinners">Number of winners</label><input id="trWinners" type="number" min="1" max="10" value="3"></div>
+          </div>
+          <div class="hint">Paid entry is not switched on yet (waiting for Moolre). Keep the fee at 0 for now.</div>
+
+          <div class="form-group"><label for="trDesc">Description (optional)</label><textarea id="trDesc" maxlength="600" style="min-height:60px"></textarea></div>
+          <div class="form-group"><label for="trPrize">Prizes (shown to students)</label><textarea id="trPrize" maxlength="400" style="min-height:60px" placeholder="e.g. 1st GH₵50 MoMo · 2nd data bundle · 3rd Premium for 30 days. Only for paid tournaments."></textarea></div>
+
+          <div class="row">
+            <div class="form-group"><label for="trBreak">Break between rounds</label>
+              <select id="trBreak"><option value="300|240" selected>5 minutes (results at 4:00)</option><option value="180|120">3 minutes (results at 2:00)</option><option value="600|480">10 minutes (results at 8:00)</option></select></div>
+          </div>
+          <label class="check-row" for="trPublished" style="margin-top:8px"><input id="trPublished" type="checkbox" checked> Show this tournament on the site</label>
+
+          <div style="margin-top:18px;font-weight:800">Rounds (up to 5)</div>
+          <div id="trRounds"></div>
+          <button id="trAddRound" class="btn btn-light" type="button">+ Add round</button>
+
+          <div id="trSaveMessage" class="message"></div>
+          <div class="actions" style="margin-top:14px">
+            <button id="trSave" class="btn btn-green" type="button">Save tournament</button>
+            <button id="trCancel" class="btn btn-light" type="button">Close</button>
+          </div>
+        </div>
+
+        <div id="trManage" class="hidden" style="margin-top:18px;border-top:1px solid var(--border);padding-top:18px"></div>
+
+      </section>
+
+
+      <!-- LIVE QUIZ NIGHT -->
+
+      <section class="section" data-tab="compete" id="liveSection">
+
+        <div class="section-title">Live Quiz Night</div>
+        <div class="hint" style="margin:0 0 12px">Create timed quizzes that everyone plays at the same moment. Questions can be multiple choice or fill in the gap.</div>
+
+        <button id="lqNew" class="btn btn-green" type="button">+ New live quiz</button>
+        <div id="lqMessage" class="message"></div>
+        <div id="lqList" class="hint" style="margin-top:12px">Loading…</div>
+
+        <div id="lqEditor" class="hidden" style="margin-top:18px;border-top:1px solid var(--border);padding-top:18px">
+          <div class="section-title" style="font-size:17px" id="lqEditorTitle">New live quiz</div>
+
+          <div class="grid">
+            <div class="form-group"><label for="lqTitle">Title</label><input id="lqTitle" type="text" maxlength="100" placeholder="e.g. Friday Maths Blitz"></div>
+            <div class="form-group"><label for="lqSubject">Subject</label><input id="lqSubject" type="text" maxlength="40" placeholder="Mathematics"></div>
+            <div class="form-group"><label for="lqStart">Starts (your local time)</label><input id="lqStart" type="datetime-local"></div>
+            <div class="form-group"><label for="lqSecs">Default seconds per question</label><input id="lqSecs" type="number" min="5" max="300" value="20"></div>
+            <div class="form-group"><label for="lqReveal">Seconds to show the answer</label><input id="lqReveal" type="number" min="2" max="30" value="5"></div>
+          </div>
+
+          <div class="form-group"><label for="lqDesc">Short description (optional)</label><textarea id="lqDesc" maxlength="500" style="min-height:60px" placeholder="Rules, topics covered, who can play…"></textarea></div>
+
+          <div class="form-group"><label for="lqPrize">Prizes (shown to students)</label><textarea id="lqPrize" maxlength="300" style="min-height:60px" placeholder="e.g. 1st: GH₵50 MoMo · 2nd: 1GB data · 3rd: Premium access code"></textarea></div>
+
+          <div class="row">
+            <div class="form-group"><label for="lqP1">Bonus points: 1st</label><input id="lqP1" type="number" min="0" max="100000" value="300"></div>
+            <div class="form-group"><label for="lqP2">2nd</label><input id="lqP2" type="number" min="0" max="100000" value="200"></div>
+            <div class="form-group"><label for="lqP3">3rd</label><input id="lqP3" type="number" min="0" max="100000" value="100"></div>
+          </div>
+          <div class="hint">Bonus points are added to the winners' main leaderboard when you press "Award points" after the quiz ends.</div>
+
+          <label class="check-row" for="lqPublished" style="margin-top:12px"><input id="lqPublished" type="checkbox" checked> Show this quiz on the site</label>
+
+          <div style="margin-top:18px;font-weight:800">Questions</div>
+          <div id="lqQuestions"></div>
+          <button id="lqAddQ" class="btn btn-light" type="button">+ Add question</button>
+
+          <div id="lqSaveMessage" class="message"></div>
+          <div class="actions" style="margin-top:14px">
+            <button id="lqSave" class="btn btn-green" type="button">Save quiz</button>
+            <button id="lqCancel" class="btn btn-light" type="button">Close</button>
+          </div>
+        </div>
+
+        <div id="lqResults" class="hidden" style="margin-top:18px;border-top:1px solid var(--border);padding-top:18px"></div>
+
+      </section>
+
+      <section class="section" data-tab="compete" id="smsSection">
+        <div class="section-title">SMS to registered players (Moolre)</div>
+        <div class="hint" style="margin:0 0 12px">Texts go only to players who registered AND gave their number and agreed to SMS. Numbers are never shown here, only counts. Each SMS costs Moolre credits, so keep messages short (160 characters = 1 SMS).</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="smsTournament"></select>
+          <button id="smsLoad" class="btn btn-dark" type="button">Load</button>
+        </div>
+        <div id="smsInfo" class="hint" style="margin-top:10px"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="smsAuto" type="checkbox" disabled> Send automatic reminders for this tournament (1 hour before, when it starts, and if it is cancelled)</label>
+        <textarea id="smsText" maxlength="306" placeholder="Message, e.g. Busy Brains: Round 2 starts in 10 minutes. Open the site and be ready!" style="width:100%;min-height:80px"></textarea>
+        <div id="smsCount" class="hint">0 characters</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+          <button id="smsSend" class="btn btn-green" type="button" disabled>Send to everyone</button>
+          <input id="smsTestTo" type="tel" placeholder="Your number for a test" style="max-width:200px">
+          <button id="smsTest" class="btn btn-light" type="button">Send test to me</button>
+        </div>
+        <div id="smsMsg" class="message"></div>
+      </section>
+
+
+
+      <!-- PREMIUM SETTINGS -->
+
+      <section class="section" data-tab="premium">
+
+        <div class="section-title">
+          Premium settings
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="defaultPoints">Default points to unlock a Premium PDF</label>
+            <input id="defaultPoints" type="number" min="0" max="100000" step="1">
+          </div>
+          <button id="saveDefaultPoints" class="btn btn-green" type="button">Save</button>
+        </div>
+        <div class="hint">Used by every Premium PDF that has no points of its own.</div>
+        <div id="settingsMessage" class="message"></div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:20px 0">
+
+        <div class="section-title" style="font-size:17px;margin-bottom:8px">Access codes</div>
+        <div class="hint" style="margin:0 0 12px">
+          One code unlocks ALL Premium PDFs for one student, and works once. Give codes to winners or to students who pay.
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="codeCount">How many codes</label>
+            <input id="codeCount" type="number" min="1" max="200" value="5">
+          </div>
+          <div class="form-group">
+            <label for="codeNote">Note (who or why)</label>
+            <input id="codeNote" type="text" maxlength="60" placeholder="e.g. December winners">
+          </div>
+          <button id="makeCodes" class="btn btn-dark" type="button">Make codes</button>
+        </div>
+
+        <div id="newCodesWrap" class="hidden" style="margin-top:14px">
+          <label for="newCodes">New codes (copy them now)</label>
+          <textarea id="newCodes" class="code-box" readonly></textarea>
+          <button id="copyCodes" class="btn btn-light" type="button" style="margin-top:8px">Copy all</button>
+        </div>
+
+        <div id="codesMessage" class="message"></div>
+
+        <div style="margin-top:18px;font-weight:800">Recent codes</div>
+        <div id="codeList" class="hint">Loading…</div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- LOCK SETTINGS MODAL -->
+
+  <div id="lockModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="modal-title">Lock settings</div>
+      <div id="lockFileTitle" class="hint" style="margin:0 0 14px"></div>
+
+      <label class="check-row" for="lockPremium">
+        <input id="lockPremium" type="checkbox">
+        🔒 Premium (locked) PDF
+      </label>
+
+      <div id="lockFields">
+        <div class="form-group">
+          <label for="lockPrice">Price in GH₵ (optional)</label>
+          <input id="lockPrice" type="number" min="0" max="9999" step="0.01" placeholder="e.g. 5.00">
+        </div>
+
+        <div class="form-group">
+          <label for="lockPoints">Points to unlock (optional)</label>
+          <input id="lockPoints" type="number" min="0" max="100000" step="1" placeholder="Empty = default">
+          <div class="hint">Empty uses the default points in Premium settings.</div>
+        </div>
+      </div>
+
+      <div class="hint" id="lockMoveNote"></div>
+
+      <div id="lockMessage" class="message"></div>
+
+      <div class="actions" style="margin-top:14px">
+        <button id="lockSave" class="btn btn-green" type="button">Save</button>
+        <button id="lockCancel" class="btn btn-light" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
 
 <script>
-  var ed = document.getElementById('editor');
-  var pv = document.getElementById('preview');
-  // The textarea holds escaped text; decode it once so the user sees real tags.
-  var tmp = document.createElement('textarea');
-  tmp.innerHTML = ed.value;
-  ed.value = tmp.value;
-  function update() { pv.srcdoc = ed.value; }
-  ed.addEventListener('input', update);
-  update();
+/* =========================================================
+   SUPABASE CONFIGURATION
+   ========================================================= */
+
+const SUPABASE_URL =
+  "https://lleqslgueprsfyazplwk.supabase.co";
+
+const SUPABASE_ANON_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxsZXFzbGd1ZXByc2Z5YXpwbHdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTAzNDAwODEsImV4cCI6MjEwNTkxNjA4MX0.MlTBZj6BcoUtN_dDf_8xMtUF9G4Lk5iTPhRKEnaxuCY";
+
+const BUCKET = "pdfs";
+
+/* Premium PDFs are kept in a private bucket. */
+const PREMIUM_BUCKET = "premium-pdfs";
+
+function bucketOf(file) {
+  return file && file.premium ? PREMIUM_BUCKET : BUCKET;
+}
+
+
+/* =========================================================
+   SUPABASE CLIENT
+   ========================================================= */
+
+const supabaseClient =
+  window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+
+/* =========================================================
+   ELEMENTS
+   ========================================================= */
+
+const loginScreen =
+  document.getElementById("loginScreen");
+
+const app =
+  document.getElementById("app");
+
+const loginForm =
+  document.getElementById("loginForm");
+
+const loginEmail =
+  document.getElementById("loginEmail");
+
+const loginPassword =
+  document.getElementById("loginPassword");
+
+const loginButton =
+  document.getElementById("loginButton");
+
+const loginMessage =
+  document.getElementById("loginMessage");
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+const uploadForm =
+  document.getElementById("uploadForm");
+
+const uploadButton =
+  document.getElementById("uploadButton");
+
+const uploadMessage =
+  document.getElementById("uploadMessage");
+
+const pdfList =
+  document.getElementById("pdfList");
+
+const searchInput =
+  document.getElementById("searchInput");
+
+const refreshButton =
+  document.getElementById("refreshButton");
+
+const totalCount =
+  document.getElementById("totalCount");
+
+const trialCount =
+  document.getElementById("trialCount");
+
+const subjectCount =
+  document.getElementById("subjectCount");
+
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+
+function showMessage(element, message, type) {
+
+  element.textContent = message;
+
+  element.className =
+    "message " + type;
+
+}
+
+
+function hideMessage(element) {
+
+  element.textContent = "";
+
+  element.className = "message";
+
+}
+
+
+function escapeHtml(value) {
+
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+
+function safeFileName(name) {
+
+  return name
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_+/g, "_");
+}
+
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+
+async function checkCurrentSession() {
+
+  const {
+    data,
+    error
+  } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    console.error(error);
+    showLogin();
+    return;
+  }
+
+  if (data.session) {
+
+    await checkAdmin();
+
+  } else {
+
+    showLogin();
+
+  }
+}
+
+
+/* =========================================================
+   CHECK ADMIN
+   ========================================================= */
+
+/* ---------- who may do what ---------- */
+const ALL_PERMS = [["library","📚 Library (upload and manage PDFs)"],["compete","🏆 Tournaments, live quizzes and SMS"],["premium","💎 Premium (codes and settings)"],["community","💬 Community (moderation)"],["payments","💰 Payments (refunds and prizes)"],["email","📧 Email list"]];
+let ME = null;
+function can(perm) { return !!ME && ME.perms.indexOf(perm) !== -1; }
+function showScreen(which) {
+  loginScreen.classList.toggle("hidden", which !== "login");
+  document.getElementById("inviteScreen").classList.toggle("hidden", which !== "invite");
+  document.getElementById("pwScreen").classList.toggle("hidden", which !== "pw");
+  app.classList.toggle("hidden", which !== "app");
+}
+
+async function checkAdmin() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) {
+    showLogin();
+    return;
+  }
+  let me = null;
+  const r = await supabaseClient.rpc("admin_me");
+  if (r.error) {
+    if (!/admin_me|schema cache|does not exist|PGRST/i.test(r.error.message || "")) {
+      await supabaseClient.auth.signOut(); showLogin();
+      showMessage(loginMessage, "Could not verify admin account: " + r.error.message, "error"); return;
+    }
+    // the Team SQL has not been run yet: behave like before (one owner)
+    const old = await supabaseClient.from("admins").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (old.error || !old.data) { await supabaseClient.auth.signOut(); showLogin(); showMessage(loginMessage, "This account is not registered as a Busy Brains admin.", "error"); return; }
+    me = { is_admin: true, role: "owner", email: user.email, perms: ALL_PERMS.map(x => x[0]), agree_needed: false };
+  } else { me = r.data; }
+
+  if (!me.is_admin) {
+    await supabaseClient.auth.signOut(); showLogin();
+    showMessage(loginMessage, "This account is not a Busy Brains admin.", "error");
+    return;
+  }
+  if (me.paused) {
+    await supabaseClient.auth.signOut(); showLogin();
+    showMessage(loginMessage, "Your admin access is paused. Ask the owner.", "error");
+    return;
+  }
+  ME = me;
+  if (me.must_change) { showPwScreen(me); return; }
+  if (me.agree_needed) { showAgreement(me); return; }
+  showApp();
+}
+
+/* ---------- first-login password + agreement screens ---------- */
+let invAgreement = null;
+function showPwScreen(me) {
+  document.getElementById("pwWho").textContent = "Signed in as " + (me.email || "");
+  document.getElementById("pwNew").value = ""; document.getElementById("pwNew2").value = ""; document.getElementById("pwMsg").textContent = "";
+  showScreen("pw");
+}
+document.getElementById("pwOut").addEventListener("click", async () => { await supabaseClient.auth.signOut(); ME = null; showLogin(); });
+document.getElementById("pwSave").addEventListener("click", async () => {
+  const msg = document.getElementById("pwMsg"), btn = document.getElementById("pwSave");
+  const a = document.getElementById("pwNew").value, b = document.getElementById("pwNew2").value;
+  if (a.length < 10) { showMessage(msg, "Use at least 10 characters.", "error"); return; }
+  if (a !== b) { showMessage(msg, "The two passwords are not the same.", "error"); return; }
+  btn.disabled = true;
+  const up = await supabaseClient.auth.updateUser({ password: a });
+  if (up.error) { showMessage(msg, /same|different/i.test(up.error.message || "") ? "Choose a password different from the one you were sent." : "Could not save: " + up.error.message, "error"); btn.disabled = false; return; }
+  const r = await supabaseClient.rpc("admin_password_changed");
+  btn.disabled = false;
+  if (r.error) { showMessage(msg, "Saved the password but could not continue: " + r.error.message, "error"); return; }
+  await checkAdmin();
+});
+function invFill(title, who, perms, agreement) {
+  document.getElementById("invTitle").textContent = title;
+  document.getElementById("invWho").textContent = who;
+  document.getElementById("invPerms").textContent = perms;
+  document.getElementById("invBody").textContent = (agreement.title ? agreement.title + "\n\n" : "") + agreement.body;
+  document.getElementById("invOk").checked = false; document.getElementById("invAccept").disabled = true;
+  document.getElementById("invMsg").textContent = ""; invAgreement = agreement;
+  showScreen("invite");
+}
+const permLabel = (k) => (ALL_PERMS.find(x => x[0] === k) || [k, k])[1];
+function showAgreement(me) {
+  invFill("The admin agreement changed", "Signed in as " + (me.email || "") + ". Please read and accept the new version to continue.", "", me.agreement);
+}
+document.getElementById("invOk").addEventListener("change", (e) => { document.getElementById("invAccept").disabled = !e.target.checked; });
+document.getElementById("invOut").addEventListener("click", async () => { await supabaseClient.auth.signOut(); ME = null; showLogin(); });
+document.getElementById("invAccept").addEventListener("click", async () => {
+  const msg = document.getElementById("invMsg"), btn = document.getElementById("invAccept");
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("admin_agree", { p_version: invAgreement.version });
+  if (error) {
+    const m = error.message || "";
+    showMessage(msg, /agreement_changed/.test(m) ? "The agreement was just updated. Reload this page and read the new version." : "Could not finish. Try again.", "error");
+    btn.disabled = false; return;
+  }
+  await checkAdmin();
+});
+
+/* =========================================================
+   SHOW / HIDE SCREENS
+   ========================================================= */
+
+function showLogin() {
+  showScreen("login");
+}
+
+
+function showApp() {
+  showScreen("app");
+  document.getElementById("whoBadge").textContent = (ME.email || "") + " · " + (ME.role === "owner" ? "Owner" : "Admin");
+  const isOwner = ME.role === "owner";
+  // load only what this person may use
+  if (can("library")) loadFiles();
+  if (can("premium")) loadPremiumSettings();
+  if (can("compete")) { lqLoadList(); trLoadList(); smsFill(); }
+  if (can("email")) emFillTournaments();
+  if (can("payments")) payFill();
+  if (can("community")) modLoad("qa");
+  if (window.bbTabs) window.bbTabs.refresh();
+}
+
+
+/* =========================================================
+   LOGIN
+   ========================================================= */
+
+loginForm.addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    hideMessage(loginMessage);
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+
+
+    const email =
+      loginEmail.value.trim();
+
+    const password =
+      loginPassword.value;
+
+
+    const {
+      error
+    } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+
+    if (error) {
+
+      showMessage(
+        loginMessage,
+        error.message,
+        "error"
+      );
+
+      loginButton.disabled = false;
+      loginButton.textContent = "Login";
+
+      return;
+
+    }
+
+
+    await checkAdmin();
+
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
+
+  }
+);
+
+
+/* =========================================================
+   LOGOUT
+   ========================================================= */
+
+logoutButton.addEventListener(
+  "click",
+  async function() {
+
+    await supabaseClient.auth.signOut();
+
+    ME = null;
+    showLogin();
+
+  }
+);
+
+
+/* =========================================================
+   LOAD FILES
+   ========================================================= */
+
+let allFiles = [];
+
+
+async function loadFiles() {
+
+  pdfList.innerHTML =
+    '<div class="loading">Loading PDFs...</div>';
+
+
+  const {
+    data,
+    error
+  } = await supabaseClient
+    .from("files")
+    .select(
+      "id, title, subject, type, meta, storage_path, created_at, premium, price, points_required"
+    )
+    .order(
+      "created_at",
+      {
+        ascending: false
+      }
+    );
+
+
+  if (error) {
+
+    console.error(error);
+
+    pdfList.innerHTML = `
+      <div class="empty">
+        Failed to load PDFs.<br><br>
+        ${escapeHtml(error.message)}
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  allFiles = data || [];
+
+  updateStats();
+
+  renderFiles(allFiles);
+
+}
+
+
+/* =========================================================
+   STATS
+   ========================================================= */
+
+function updateStats() {
+
+  totalCount.textContent =
+    allFiles.length;
+
+
+  const trials =
+    allFiles.filter(
+      file =>
+        String(file.type || "")
+          .toLowerCase()
+          .includes("trial")
+    ).length;
+
+
+  trialCount.textContent =
+    trials;
+
+
+  const subjects =
+    new Set(
+      allFiles
+        .map(file => file.subject)
+        .filter(Boolean)
+    );
+
+
+  subjectCount.textContent =
+    subjects.size;
+
+
+  document.getElementById("premiumCount").textContent =
+    allFiles.filter(file => file.premium).length;
+
+}
+
+
+/* =========================================================
+   RENDER FILES
+   ========================================================= */
+
+function renderFiles(files) {
+
+  if (!files.length) {
+
+    pdfList.innerHTML = `
+      <div class="empty">
+        No PDFs yet.
+      </div>
+    `;
+
+    return;
+
+  }
+
+
+  pdfList.innerHTML =
+    files.map(file => {
+
+      const date =
+        file.created_at
+          ? new Date(file.created_at)
+              .toLocaleDateString()
+          : "";
+
+
+      return `
+        <div class="pdf-card">
+
+          <div class="pdf-title">
+            ${escapeHtml(file.title)}
+          </div>
+
+          <div class="badges">
+
+            ${
+              file.subject
+                ? `<span class="badge">
+                    ${escapeHtml(file.subject)}
+                   </span>`
+                : ""
+            }
+
+            ${
+              file.type
+                ? `<span class="badge">
+                    ${escapeHtml(file.type)}
+                   </span>`
+                : ""
+            }
+
+            ${
+              file.premium
+                ? `<span class="badge premium">🔒 Premium</span>
+                   <span class="badge premium">${
+                     file.price !== null && file.price !== undefined && Number(file.price) > 0
+                       ? "GH₵ " + Number(file.price).toFixed(2)
+                       : "No price"
+                   }</span>
+                   <span class="badge premium">${
+                     file.points_required !== null && file.points_required !== undefined
+                       ? escapeHtml(file.points_required) + " points"
+                       : "Default points"
+                   }</span>`
+                : ""
+            }
+
+          </div>
+
+
+          <div class="pdf-meta">
+
+            ${
+              file.meta
+                ? escapeHtml(file.meta)
+                : "No description."
+            }
+
+            <br><br>
+
+            Added:
+            ${escapeHtml(date)}
+
+          </div>
+
+
+          <div class="actions">
+
+            <button
+              class="btn btn-light"
+              onclick="editFile('${escapeHtml(file.id)}')"
+            >
+              Edit
+            </button>
+
+            <button
+              class="btn btn-green"
+              onclick="openLock('${escapeHtml(file.id)}')"
+            >
+              ${file.premium ? "🔒 Lock settings" : "🔒 Lock this PDF"}
+            </button>
+
+            <button
+              class="btn btn-dark"
+              onclick="downloadFile('${escapeHtml(file.id)}')"
+            >
+              Download
+            </button>
+
+            <button
+              class="btn btn-red"
+              onclick="deleteFile('${escapeHtml(file.id)}')"
+            >
+              Delete
+            </button>
+
+          </div>
+
+        </div>
+      `;
+
+    }).join("");
+
+}
+
+
+/* =========================================================
+   SEARCH
+   ========================================================= */
+
+searchInput.addEventListener(
+  "input",
+  function() {
+
+    const query =
+      searchInput.value
+        .trim()
+        .toLowerCase();
+
+
+    if (!query) {
+
+      renderFiles(allFiles);
+      return;
+
+    }
+
+
+    const filtered =
+      allFiles.filter(file => {
+
+        return [
+
+          file.title,
+          file.subject,
+          file.type,
+          file.meta
+
+        ]
+          .filter(Boolean)
+          .some(value =>
+            String(value)
+              .toLowerCase()
+              .includes(query)
+          );
+
+      });
+
+
+    renderFiles(filtered);
+
+  }
+);
+
+
+/* =========================================================
+   REFRESH
+   ========================================================= */
+
+refreshButton.addEventListener(
+  "click",
+  loadFiles
+);
+
+
+/* =========================================================
+   UPLOAD PDF
+   ========================================================= */
+
+document.getElementById("isPremium").addEventListener(
+  "change",
+  function() {
+
+    document
+      .getElementById("premiumFields")
+      .classList.toggle("hidden", !this.checked);
+
+  }
+);
+
+
+/* Reads the price and points fields. Returns null when something is wrong. */
+
+function readPremiumValues(priceText, pointsText, messageElement) {
+
+  let price = null;
+  let points = null;
+
+  priceText = String(priceText).trim();
+  pointsText = String(pointsText).trim();
+
+  if (priceText !== "") {
+
+    price = Number(priceText);
+
+    if (!isFinite(price) || price < 0 || price > 9999.99) {
+
+      showMessage(messageElement, "Price must be between 0 and 9999.99.", "error");
+      return null;
+
+    }
+
+    price = Math.round(price * 100) / 100;
+
+  }
+
+  if (pointsText !== "") {
+
+    points = Number(pointsText);
+
+    if (!Number.isInteger(points) || points < 0 || points > 100000) {
+
+      showMessage(messageElement, "Points must be a whole number from 0 to 100000.", "error");
+      return null;
+
+    }
+
+  }
+
+  return { price, points };
+
+}
+
+
+uploadForm.addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    hideMessage(uploadMessage);
+
+
+    const isPremium =
+      document.getElementById("isPremium").checked;
+
+    let premiumValues = { price: null, points: null };
+
+    if (isPremium) {
+
+      premiumValues =
+        readPremiumValues(
+          document.getElementById("price").value,
+          document.getElementById("pointsRequired").value,
+          uploadMessage
+        );
+
+      if (!premiumValues) {
+        return;
+      }
+
+    }
+
+
+    const title =
+      document.getElementById("title")
+        .value.trim();
+
+    const subject =
+      document.getElementById("subject")
+        .value;
+
+    const type =
+      document.getElementById("type")
+        .value;
+
+    const meta =
+      document.getElementById("meta")
+        .value.trim();
+
+    const fileInput =
+      document.getElementById("pdfFile");
+
+    const file =
+      fileInput.files[0];
+
+
+    if (!file) {
+
+      showMessage(
+        uploadMessage,
+        "Please select a PDF file.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    if (
+      file.type !== "application/pdf" &&
+      !file.name.toLowerCase().endsWith(".pdf")
+    ) {
+
+      showMessage(
+        uploadMessage,
+        "Only PDF files are allowed.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    /*
+      50 MB browser-side safety limit.
+    */
+
+    const maxSize =
+      50 * 1024 * 1024;
+
+
+    if (file.size > maxSize) {
+
+      showMessage(
+        uploadMessage,
+        "The PDF is larger than 50 MB.",
+        "error"
+      );
+
+      return;
+
+    }
+
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading...";
+
+
+    try {
+
+      /*
+        Generate unique storage path.
+      */
+
+      const uniqueId =
+        crypto.randomUUID();
+
+
+      const cleanName =
+        safeFileName(file.name);
+
+
+      const storagePath =
+        `uploads/${uniqueId}-${cleanName}`;
+
+
+      /*
+        Upload PDF to Supabase Storage.
+      */
+
+      const {
+        error: storageError
+      } = await supabaseClient
+        .storage
+        .from(isPremium ? PREMIUM_BUCKET : BUCKET)
+        .upload(
+          storagePath,
+          file,
+          {
+            contentType: "application/pdf",
+            upsert: false
+          }
+        );
+
+
+      if (storageError) {
+
+        throw new Error(
+          "Storage upload failed: " +
+          storageError.message
+        );
+
+      }
+
+
+      /*
+        Add PDF information to database.
+      */
+
+      const {
+        error: databaseError
+      } = await supabaseClient
+        .from("files")
+        .insert({
+
+          title,
+          subject: subject || null,
+          type: type || null,
+          meta: meta || null,
+          storage_path: storagePath,
+          premium: isPremium,
+          price: isPremium ? premiumValues.price : null,
+          points_required: isPremium ? premiumValues.points : null
+
+        });
+
+
+      if (databaseError) {
+
+        /*
+          If database insertion fails,
+          remove the uploaded file so we
+          don't leave an orphaned PDF.
+        */
+
+        await supabaseClient
+          .storage
+          .from(isPremium ? PREMIUM_BUCKET : BUCKET)
+          .remove([storagePath]);
+
+
+        throw new Error(
+          "Database insert failed: " +
+          databaseError.message
+        );
+
+      }
+
+
+      showMessage(
+        uploadMessage,
+        "PDF uploaded successfully.",
+        "success"
+      );
+
+
+      uploadForm.reset();
+
+      document.getElementById("premiumFields").classList.add("hidden");
+
+
+      await loadFiles();
+
+
+    } catch (error) {
+
+      console.error(error);
+
+      showMessage(
+        uploadMessage,
+        error.message || "Upload failed.",
+        "error"
+      );
+
+    }
+
+
+    uploadButton.disabled = false;
+    uploadButton.textContent = "Upload PDF";
+
+  }
+);
+
+
+/* =========================================================
+   DOWNLOAD FILE
+   ========================================================= */
+
+async function downloadFile(id) {
+
+  const file =
+    allFiles.find(
+      item => item.id === id
+    );
+
+
+  if (!file) {
+
+    alert("PDF not found.");
+    return;
+
+  }
+
+
+  try {
+
+    const {
+      data,
+      error
+    } = await supabaseClient
+      .storage
+      .from(bucketOf(file))
+      .download(
+        file.storage_path
+      );
+
+
+    if (error) {
+
+      throw error;
+
+    }
+
+
+    const url =
+      URL.createObjectURL(data);
+
+
+    const link =
+      document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+      safeFileName(
+        file.title + ".pdf"
+      );
+
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+
+    setTimeout(
+      () => URL.revokeObjectURL(url),
+      10000
+    );
+
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "Could not download PDF: " +
+      error.message
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   EDIT FILE
+   ========================================================= */
+
+async function editFile(id) {
+
+  const file =
+    allFiles.find(
+      item => item.id === id
+    );
+
+
+  if (!file) {
+
+    alert("PDF not found.");
+    return;
+
+  }
+
+
+  const newTitle =
+    prompt(
+      "PDF title:",
+      file.title || ""
+    );
+
+
+  if (newTitle === null) {
+    return;
+  }
+
+
+  const newSubject =
+    prompt(
+      "Subject:",
+      file.subject || ""
+    );
+
+
+  if (newSubject === null) {
+    return;
+  }
+
+
+  const newType =
+    prompt(
+      "Type:",
+      file.type || ""
+    );
+
+
+  if (newType === null) {
+    return;
+  }
+
+
+  const newMeta =
+    prompt(
+      "Description:",
+      file.meta || ""
+    );
+
+
+  if (newMeta === null) {
+    return;
+  }
+
+
+  const {
+    error
+  } = await supabaseClient
+    .from("files")
+    .update({
+
+      title:
+        newTitle.trim(),
+
+      subject:
+        newSubject.trim() || null,
+
+      type:
+        newType.trim() || null,
+
+      meta:
+        newMeta.trim() || null
+
+    })
+    .eq(
+      "id",
+      id
+    );
+
+
+  if (error) {
+
+    alert(
+      "Update failed: " +
+      error.message
+    );
+
+    return;
+
+  }
+
+
+  await loadFiles();
+
+}
+
+
+/* =========================================================
+   DELETE FILE
+   ========================================================= */
+
+async function deleteFile(id) {
+
+  const file =
+    allFiles.find(
+      item => item.id === id
+    );
+
+
+  if (!file) {
+
+    alert("PDF not found.");
+    return;
+
+  }
+
+
+  const confirmed =
+    confirm(
+      `Delete "${file.title}"?\n\nThis will remove the PDF from Storage and the database.`
+    );
+
+
+  if (!confirmed) {
+    return;
+  }
+
+
+  try {
+
+    /*
+      Delete Storage object first.
+    */
+
+    const {
+      error: storageError
+    } = await supabaseClient
+      .storage
+      .from(bucketOf(file))
+      .remove([
+        file.storage_path
+      ]);
+
+
+    if (storageError) {
+
+      throw new Error(
+        "Storage deletion failed: " +
+        storageError.message
+      );
+
+    }
+
+
+    /*
+      Delete database record.
+    */
+
+    const {
+      error: databaseError
+    } = await supabaseClient
+      .from("files")
+      .delete()
+      .eq(
+        "id",
+        id
+      );
+
+
+    if (databaseError) {
+
+      throw new Error(
+        "Database deletion failed: " +
+        databaseError.message
+      );
+
+    }
+
+
+    await loadFiles();
+
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert(
+      "Delete failed: " +
+      error.message
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   LOCK SETTINGS (make a PDF Premium, set price and points)
+   ========================================================= */
+
+let lockingId = null;
+
+const lockModal = document.getElementById("lockModal");
+const lockPremium = document.getElementById("lockPremium");
+const lockMessage = document.getElementById("lockMessage");
+
+
+function updateLockFields() {
+
+  document
+    .getElementById("lockFields")
+    .classList.toggle("hidden", !lockPremium.checked);
+
+  const file =
+    allFiles.find(item => item.id === lockingId);
+
+  const note =
+    document.getElementById("lockMoveNote");
+
+  if (file && lockPremium.checked !== !!file.premium) {
+
+    note.textContent =
+      lockPremium.checked
+        ? "Saving moves this PDF into the private Premium folder and removes the public copy."
+        : "Saving moves this PDF back to the public library, so anyone can open it.";
+
+  } else {
+
+    note.textContent = "";
+
+  }
+
+}
+
+
+lockPremium.addEventListener("change", updateLockFields);
+
+
+function openLock(id) {
+
+  const file =
+    allFiles.find(item => item.id === id);
+
+  if (!file) {
+
+    alert("PDF not found.");
+    return;
+
+  }
+
+  lockingId = id;
+
+  hideMessage(lockMessage);
+
+  document.getElementById("lockFileTitle").textContent = file.title || "";
+
+  lockPremium.checked = !!file.premium;
+
+  document.getElementById("lockPrice").value =
+    file.price !== null && file.price !== undefined ? file.price : "";
+
+  document.getElementById("lockPoints").value =
+    file.points_required !== null && file.points_required !== undefined
+      ? file.points_required
+      : "";
+
+  updateLockFields();
+
+  lockModal.classList.remove("hidden");
+
+}
+
+
+function closeLock() {
+
+  lockModal.classList.add("hidden");
+
+  lockingId = null;
+
+}
+
+
+document.getElementById("lockCancel").addEventListener("click", closeLock);
+
+lockModal.addEventListener("click", function(event) {
+
+  if (event.target === lockModal) {
+    closeLock();
+  }
+
+});
+
+
+document.getElementById("lockSave").addEventListener(
+  "click",
+  async function() {
+
+    const file =
+      allFiles.find(item => item.id === lockingId);
+
+    if (!file) {
+      return;
+    }
+
+    hideMessage(lockMessage);
+
+    const wantPremium = lockPremium.checked;
+
+    let values = { price: null, points: null };
+
+    if (wantPremium) {
+
+      values =
+        readPremiumValues(
+          document.getElementById("lockPrice").value,
+          document.getElementById("lockPoints").value,
+          lockMessage
+        );
+
+      if (!values) {
+        return;
+      }
+
+    }
+
+    const saveButton = document.getElementById("lockSave");
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+
+    let warning = "";
+
+    try {
+
+      const fromBucket = bucketOf(file);
+      const toBucket = wantPremium ? PREMIUM_BUCKET : BUCKET;
+      const moving = fromBucket !== toBucket;
+
+      if (moving) {
+
+        /* 1. copy the file into the other folder */
+
+        const {
+          data: blob,
+          error: readError
+        } = await supabaseClient
+          .storage
+          .from(fromBucket)
+          .download(file.storage_path);
+
+        if (readError) {
+          throw new Error("Could not read the PDF: " + readError.message);
+        }
+
+        const {
+          error: copyError
+        } = await supabaseClient
+          .storage
+          .from(toBucket)
+          .upload(
+            file.storage_path,
+            blob,
+            {
+              contentType: "application/pdf",
+              upsert: true
+            }
+          );
+
+        if (copyError) {
+          throw new Error("Could not copy the PDF: " + copyError.message);
+        }
+
+      }
+
+      /* 2. update the database row */
+
+      const {
+        error: updateError
+      } = await supabaseClient
+        .from("files")
+        .update({
+          premium: wantPremium,
+          price: wantPremium ? values.price : null,
+          points_required: wantPremium ? values.points : null
+        })
+        .eq("id", file.id);
+
+      if (updateError) {
+
+        if (moving) {
+
+          /* undo the copy so nothing is left behind */
+
+          await supabaseClient
+            .storage
+            .from(toBucket)
+            .remove([file.storage_path]);
+
+        }
+
+        throw new Error("Could not save: " + updateError.message);
+
+      }
+
+      /* 3. remove the old copy */
+
+      if (moving) {
+
+        const {
+          error: removeError
+        } = await supabaseClient
+          .storage
+          .from(fromBucket)
+          .remove([file.storage_path]);
+
+        if (removeError) {
+
+          warning =
+            "Saved, but the old copy could not be deleted: " +
+            removeError.message +
+            ". " +
+            (wantPremium
+              ? "Delete it by hand from the public pdfs folder, or anyone with its link can still open it."
+              : "");
+
+        }
+
+      }
+
+      closeLock();
+
+      await loadFiles();
+
+      if (warning) {
+        alert(warning);
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+      showMessage(
+        lockMessage,
+        error.message || "Could not save.",
+        "error"
+      );
+
+    }
+
+    saveButton.disabled = false;
+    saveButton.textContent = "Save";
+
+  }
+);
+
+
+/* =========================================================
+   PREMIUM SETTINGS: default points and access codes
+   ========================================================= */
+
+const settingsMessage = document.getElementById("settingsMessage");
+const codesMessage = document.getElementById("codesMessage");
+
+
+function settingsError(error) {
+
+  const text = String(error && error.message ? error.message : "");
+
+  if (/not_admin/.test(text)) {
+    return "This account is not an admin.";
+  }
+
+  if (/invalid_points/.test(text)) {
+    return "Points must be a whole number from 0 to 100000.";
+  }
+
+  if (/does not exist|schema cache|42883|PGRST/i.test(text)) {
+    return "Premium has not been set up yet. Run busy-brains-premium.sql in Supabase first.";
+  }
+
+  return text || "Something went wrong.";
+
+}
+
+
+async function loadPremiumSettings() {
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("admin_get_default_points");
+
+  if (error) {
+
+    showMessage(settingsMessage, settingsError(error), "error");
+    return;
+
+  }
+
+  document.getElementById("defaultPoints").value = data;
+
+  loadCodes();
+
+}
+
+
+document.getElementById("saveDefaultPoints").addEventListener(
+  "click",
+  async function() {
+
+    hideMessage(settingsMessage);
+
+    const value = Number(document.getElementById("defaultPoints").value);
+
+    if (!Number.isInteger(value) || value < 0 || value > 100000) {
+
+      showMessage(settingsMessage, "Points must be a whole number from 0 to 100000.", "error");
+      return;
+
+    }
+
+    const {
+      error
+    } = await supabaseClient.rpc("admin_set_default_points", { p_points: value });
+
+    if (error) {
+
+      showMessage(settingsMessage, settingsError(error), "error");
+      return;
+
+    }
+
+    showMessage(settingsMessage, "Saved. The default is now " + value + " points.", "success");
+
+  }
+);
+
+
+async function loadCodes() {
+
+  const box = document.getElementById("codeList");
+
+  const {
+    data,
+    error
+  } = await supabaseClient.rpc("admin_list_codes");
+
+  if (error) {
+
+    box.textContent = settingsError(error);
+    return;
+
+  }
+
+  if (!data || !data.length) {
+
+    box.textContent = "No codes yet.";
+    return;
+
+  }
+
+  box.innerHTML =
+    data.map(row => {
+
+      const used = !!row.used_by;
+
+      const status =
+        used
+          ? "Used by " + escapeHtml(row.used_by) + " on " +
+            escapeHtml(new Date(row.used_at).toLocaleDateString())
+          : "Not used" + (row.note ? " · " + escapeHtml(row.note) : "");
+
+      return `
+        <div class="code-row ${used ? "code-used" : ""}">
+          <code>${escapeHtml(row.code)}</code>
+          <span>${status}</span>
+        </div>
+      `;
+
+    }).join("");
+
+}
+
+
+document.getElementById("makeCodes").addEventListener(
+  "click",
+  async function() {
+
+    hideMessage(codesMessage);
+
+    const count = Number(document.getElementById("codeCount").value);
+
+    if (!Number.isInteger(count) || count < 1 || count > 200) {
+
+      showMessage(codesMessage, "Choose a number from 1 to 200.", "error");
+      return;
+
+    }
+
+    const button = document.getElementById("makeCodes");
+
+    button.disabled = true;
+
+    const {
+      data,
+      error
+    } = await supabaseClient.rpc(
+      "admin_make_codes",
+      {
+        p_count: count,
+        p_note: document.getElementById("codeNote").value.trim() || null
+      }
+    );
+
+    button.disabled = false;
+
+    if (error) {
+
+      showMessage(codesMessage, settingsError(error), "error");
+      return;
+
+    }
+
+    document.getElementById("newCodes").value = (data || []).join("\n");
+
+    document.getElementById("newCodesWrap").classList.remove("hidden");
+
+    showMessage(codesMessage, (data || []).length + " codes made.", "success");
+
+    loadCodes();
+
+  }
+);
+
+
+document.getElementById("copyCodes").addEventListener(
+  "click",
+  async function() {
+
+    const box = document.getElementById("newCodes");
+
+    try {
+
+      await navigator.clipboard.writeText(box.value);
+
+      showMessage(codesMessage, "Copied.", "success");
+
+    } catch (error) {
+
+      box.select();
+
+      showMessage(codesMessage, "Press copy on your keyboard or menu to copy the selected codes.", "success");
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   AUTH STATE CHANGES
+   ========================================================= */
+
+supabaseClient.auth.onAuthStateChange(
+  function(event, session) {
+
+    if (!session) {
+
+      showLogin();
+
+    }
+
+  }
+);
+
+
+/* =========================================================
+   START
+   ========================================================= */
+
+checkCurrentSession();
+
+
+/* =========================================================
+   LIVE QUIZ NIGHT (admin)
+   ========================================================= */
+
+const LQ_SITE_URL = "https://softpdf.netlify.app/";
+let lqEditId = null;
+let lqRadio = 0;
+
+function lqError(error) {
+  const m = (error && error.message) || "";
+  if (m.includes("not_admin")) return "You are not logged in as an admin.";
+  if (m.includes("already_started")) return "This quiz has already started, so it can no longer be edited.";
+  if (m.includes("need_title")) return "Give the quiz a title (at least 3 letters).";
+  if (m.includes("need_start")) return "Choose the start date and time.";
+  if (m.includes("bad_timer")) return "Timers must be 5 to 300 seconds (answer time 2 to 30).";
+  if (m.includes("need_questions")) return "Add at least one question.";
+  let x;
+  if ((x = m.match(/bad_options_(\d+)/))) return "Question " + x[1] + ": add 2 to 6 options and tick the correct one.";
+  if ((x = m.match(/gap_needs_answer_(\d+)/))) return "Question " + x[1] + ": add at least one accepted answer.";
+  if ((x = m.match(/empty_question_(\d+)/))) return "Question " + x[1] + " is empty.";
+  if (m.includes("already_awarded")) return "Points were already awarded for this quiz.";
+  if (m.includes("not_finished")) return "The quiz has not finished yet.";
+  if (/does not exist|schema cache|PGRST/i.test(m)) return "Run busy-brains-live-v2.sql in Supabase first.";
+  return m || "Something went wrong.";
+}
+
+function lqMsg(el, text, type) { showMessage(el, text, type); }
+
+function lqLocalValue(date) {
+  const p = (n) => String(n).padStart(2, "0");
+  return date.getFullYear() + "-" + p(date.getMonth() + 1) + "-" + p(date.getDate()) + "T" + p(date.getHours()) + ":" + p(date.getMinutes());
+}
+
+function lqRenumber(cont) {
+  (cont || document.getElementById("lqQuestions")).querySelectorAll(":scope > .lq-card").forEach((c, i) => {
+    c.querySelector(".lq-num").textContent = "Question " + (i + 1);
+  });
+}
+
+function lqOptRow(card, text, checked) {
+  const row = document.createElement("label");
+  row.className = "lq-optrow";
+  row.innerHTML = '<input type="radio" name="' + card.dataset.radio + '"><input type="text" class="lq-opt" maxlength="120" placeholder="Option"><button type="button" class="lq-mini" data-lq="rmopt" aria-label="Remove option">✕</button>';
+  row.querySelector(".lq-opt").value = text || "";
+  row.querySelector("input[type=radio]").checked = !!checked;
+  card.querySelector(".lq-opts").appendChild(row);
+}
+
+function lqAddQuestion(q, cont) {
+  cont = (cont && cont.appendChild) ? cont : document.getElementById("lqQuestions");
+  q = q || {};
+  const card = document.createElement("div");
+  card.className = "lq-card";
+  card.dataset.radio = "lqr" + (++lqRadio);
+  card.innerHTML =
+    '<div class="lq-head"><strong class="lq-num"></strong>' +
+    '<select class="lq-type"><option value="mc">Multiple choice</option><option value="gap">Fill in the gap</option></select>' +
+    '<span class="lq-tools"><button type="button" data-lq="up" title="Move up">↑</button><button type="button" data-lq="down" title="Move down">↓</button>' +
+    '<button type="button" data-lq="dup" title="Duplicate">⧉</button><button type="button" data-lq="del" title="Delete">✕</button></span></div>' +
+    '<textarea class="lq-text" maxlength="400" style="min-height:64px" placeholder="Question. For a gap question you can write: The capital of Ghana is ____"></textarea>' +
+    '<div class="lq-mc"><div class="lq-opts"></div><button type="button" class="lq-mini" data-lq="addopt">+ Add option</button><div class="hint">Tick the circle next to the correct answer.</div></div>' +
+    '<div class="lq-gap hidden"><label>Accepted answers (one per line)</label><textarea class="lq-acc" style="min-height:64px" placeholder="Accra"></textarea><div class="hint">Capital letters, spaces and punctuation are ignored. Put spelling variants on separate lines.</div></div>' +
+    '<div class="form-group" style="margin-top:10px"><label>Seconds for this question (empty = use default)</label><input type="number" class="lq-secs" min="5" max="300" style="max-width:160px"></div>';
+  card.querySelector(".lq-text").value = q.q || "";
+  card.querySelector(".lq-type").value = q.type === "gap" ? "gap" : "mc";
+  if (q.secs) card.querySelector(".lq-secs").value = q.secs;
+  if (q.type === "gap") {
+    card.querySelector(".lq-acc").value = (q.accepted || []).join("\n");
+  } else {
+    const opts = (q.options && q.options.length) ? q.options : ["", "", "", ""];
+    opts.forEach((o, i) => lqOptRow(card, o, q.answer === i));
+  }
+  if (q.type === "gap") { card.querySelector(".lq-mc").classList.add("hidden"); card.querySelector(".lq-gap").classList.remove("hidden"); }
+  else if (!card.querySelector(".lq-optrow")) { for (let i = 0; i < 4; i++) lqOptRow(card, "", false); }
+  cont.appendChild(card);
+  lqRenumber(cont);
+  return card;
+}
+
+function lqReadQuestions(cont) {
+  const out = [];
+  const cards = (cont || document.getElementById("lqQuestions")).querySelectorAll(":scope > .lq-card");
+  for (let i = 0; i < cards.length; i++) {
+    const c = cards[i];
+    const type = c.querySelector(".lq-type").value;
+    const q = c.querySelector(".lq-text").value.trim();
+    const secsRaw = c.querySelector(".lq-secs").value.trim();
+    const item = { type: type, q: q, secs: secsRaw ? Number(secsRaw) : null };
+    if (q.length < 2) throw new Error("Question " + (i + 1) + " is empty.");
+    if (item.secs !== null && (!Number.isInteger(item.secs) || item.secs < 5 || item.secs > 300)) throw new Error("Question " + (i + 1) + ": seconds must be 5 to 300.");
+    if (type === "gap") {
+      item.accepted = c.querySelector(".lq-acc").value.split("\n").map(x => x.trim()).filter(Boolean);
+      if (!item.accepted.length) throw new Error("Question " + (i + 1) + ": add at least one accepted answer.");
+    } else {
+      const options = [];
+      let answer = -1;
+      c.querySelectorAll(".lq-optrow").forEach((row) => {
+        const t = row.querySelector(".lq-opt").value.trim();
+        if (!t) return;
+        if (row.querySelector("input[type=radio]").checked) answer = options.length;
+        options.push(t);
+      });
+      if (options.length < 2) throw new Error("Question " + (i + 1) + ": add at least 2 options.");
+      if (answer < 0) throw new Error("Question " + (i + 1) + ": tick the correct answer.");
+      item.options = options; item.answer = answer;
+    }
+    out.push(item);
+  }
+  if (!out.length) throw new Error("Add at least one question.");
+  return out;
+}
+
+function lqOpenEditor(data, asTemplate) {
+  lqEditId = data && !asTemplate ? data.id : null;
+  document.getElementById("lqEditor").classList.remove("hidden");
+  document.getElementById("lqResults").classList.add("hidden");
+  document.getElementById("lqEditorTitle").textContent = lqEditId ? "Edit live quiz" : "New live quiz";
+  document.getElementById("lqTitle").value = data ? data.title : "";
+  document.getElementById("lqSubject").value = data ? data.subject : "";
+  document.getElementById("lqDesc").value = data ? data.description : "";
+  document.getElementById("lqPrize").value = data ? data.prize : "";
+  document.getElementById("lqSecs").value = data ? data.secs : 20;
+  document.getElementById("lqReveal").value = data ? data.reveal_secs : 5;
+  const pp = data && data.prize_points ? data.prize_points : [300, 200, 100];
+  document.getElementById("lqP1").value = pp[0] || 0;
+  document.getElementById("lqP2").value = pp[1] || 0;
+  document.getElementById("lqP3").value = pp[2] || 0;
+  document.getElementById("lqPublished").checked = data ? data.published : true;
+  document.getElementById("lqStart").value = data && !asTemplate ? lqLocalValue(new Date(data.starts_at)) : "";
+  document.getElementById("lqQuestions").innerHTML = "";
+  if (data && data.questions && data.questions.length) data.questions.forEach(lqAddQuestion);
+  else { lqAddQuestion(); lqAddQuestion(); }
+  hideMessage(document.getElementById("lqSaveMessage"));
+  document.getElementById("lqEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("lqNew").addEventListener("click", () => lqOpenEditor(null));
+document.getElementById("lqAddQ").addEventListener("click", () => lqAddQuestion());
+document.getElementById("lqCancel").addEventListener("click", () => document.getElementById("lqEditor").classList.add("hidden"));
+
+function lqWire(el) {
+el.addEventListener("change", (e) => {
+  if (!e.target.classList.contains("lq-type")) return;
+  const card = e.target.closest(".lq-card");
+  const gap = e.target.value === "gap";
+  card.querySelector(".lq-mc").classList.toggle("hidden", gap);
+  card.querySelector(".lq-gap").classList.toggle("hidden", !gap);
+  if (!gap && !card.querySelector(".lq-optrow")) for (let i = 0; i < 4; i++) lqOptRow(card, "", false);
+});
+
+el.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-lq]");
+  if (!b) return;
+  const card = b.closest(".lq-card");
+  const cont = card.parentNode;
+  const act = b.dataset.lq;
+  if (act === "del") { if (cont.querySelectorAll(":scope > .lq-card").length > 1) card.remove(); }
+  else if (act === "up" && card.previousElementSibling) card.parentNode.insertBefore(card, card.previousElementSibling);
+  else if (act === "down" && card.nextElementSibling) card.parentNode.insertBefore(card.nextElementSibling, card);
+  else if (act === "addopt") { if (card.querySelectorAll(".lq-optrow").length < 6) lqOptRow(card, "", false); }
+  else if (act === "rmopt") { if (card.querySelectorAll(".lq-optrow").length > 2) b.closest(".lq-optrow").remove(); }
+  else if (act === "dup") {
+    let q;
+    try { q = lqReadOne(card); } catch (err) { q = {}; }
+    const n = lqAddQuestion(q, cont);
+    cont.insertBefore(n, card.nextElementSibling);
+  }
+  lqRenumber(cont);
+});
+}
+lqWire(document.getElementById("lqQuestions"));
+
+
+function lqReadOne(card) {
+  const type = card.querySelector(".lq-type").value;
+  const o = { type: type, q: card.querySelector(".lq-text").value, secs: Number(card.querySelector(".lq-secs").value) || null };
+  if (type === "gap") o.accepted = card.querySelector(".lq-acc").value.split("\n");
+  else {
+    o.options = []; o.answer = -1;
+    card.querySelectorAll(".lq-optrow").forEach((r, i) => { o.options.push(r.querySelector(".lq-opt").value); if (r.querySelector("input[type=radio]").checked) o.answer = i; });
+  }
+  return o;
+}
+
+document.getElementById("lqSave").addEventListener("click", async () => {
+  const msg = document.getElementById("lqSaveMessage");
+  hideMessage(msg);
+  let questions;
+  try { questions = lqReadQuestions(); } catch (err) { lqMsg(msg, err.message, "error"); return; }
+  const startVal = document.getElementById("lqStart").value;
+  if (!startVal) { lqMsg(msg, "Choose the start date and time.", "error"); return; }
+  const start = new Date(startVal);
+  if (!lqEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, "The start time must be in the future.", "error"); return; }
+  const title = document.getElementById("lqTitle").value.trim();
+  if (title.length < 3) { lqMsg(msg, "Give the quiz a title (at least 3 letters).", "error"); return; }
+  const secs = Number(document.getElementById("lqSecs").value);
+  const reveal = Number(document.getElementById("lqReveal").value);
+  if (!(secs >= 5 && secs <= 300) || !(reveal >= 2 && reveal <= 30)) { lqMsg(msg, "Timers: 5 to 300 seconds per question, 2 to 30 to show the answer.", "error"); return; }
+  const payload = {
+    title: title, subject: document.getElementById("lqSubject").value.trim() || "Mixed",
+    description: document.getElementById("lqDesc").value.trim(), prize: document.getElementById("lqPrize").value.trim(),
+    prize_points: [1, 2, 3].map(n => Math.max(0, Math.floor(Number(document.getElementById("lqP" + n).value) || 0))),
+    starts_at: start.toISOString(), secs: secs, reveal_secs: reveal,
+    published: document.getElementById("lqPublished").checked, questions: questions
+  };
+  const btn = document.getElementById("lqSave");
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("admin_save_live", { p_event: lqEditId, p: payload });
+  btn.disabled = false;
+  if (error) { lqMsg(msg, lqError(error), "error"); return; }
+  lqMsg(msg, "Saved. " + questions.length + " questions, starts " + start.toLocaleString() + ".", "success");
+  lqEditId = null;
+  lqLoadList();
+});
+
+async function lqLoadList() {
+  const box = document.getElementById("lqList");
+  const { data, error } = await supabaseClient.rpc("admin_list_live");
+  if (error) { box.textContent = lqError(error); return; }
+  if (!data || !data.length) { box.textContent = "No live quizzes yet. Press “New live quiz”."; return; }
+  box.innerHTML = data.map(ev => {
+    const when = new Date(ev.starts_ms).toLocaleString();
+    return '<div class="lq-event"><div><span class="lq-pill ' + ev.status + '">' + ev.status.toUpperCase() + '</span> <strong>' + escapeHtml(ev.title) + '</strong>' +
+      (ev.published ? "" : ' <span class="hint">(hidden)</span>') +
+      '<div class="hint" style="margin:4px 0 0">' + escapeHtml(when) + ' · ' + ev.n + ' questions · ' + ev.players + ' players · ' + ev.reminders + ' reminders</div></div>' +
+      '<div class="actions">' +
+      (ev.status === "upcoming" ? '<button class="btn btn-light" type="button" data-lqa="edit" data-id="' + ev.id + '">Edit</button>' : '') +
+      '<button class="btn btn-light" type="button" data-lqa="copy" data-id="' + ev.id + '">Use as template</button>' +
+      '<button class="btn btn-dark" type="button" data-lqa="ann" data-id="' + ev.id + '">Announcement</button>' +
+      '<button class="btn btn-dark" type="button" data-lqa="res" data-id="' + ev.id + '">Results</button>' +
+      '<button class="btn btn-red" type="button" data-lqa="del" data-id="' + ev.id + '">Delete</button></div></div>';
+  }).join("");
+  box._events = data;
+}
+
+function lqCopy(text, msgEl, okText) {
+  const done = () => lqMsg(msgEl, okText, "success");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => window.prompt("Copy this:", text));
+  else window.prompt("Copy this:", text);
+}
+
+document.getElementById("lqList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-lqa]");
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.lqa;
+  const msg = document.getElementById("lqMessage");
+  hideMessage(msg);
+  if (act === "del") {
+    if (!confirm("Delete this quiz with all its answers? This cannot be undone.")) return;
+    const { error } = await supabaseClient.rpc("admin_delete_live", { p_event: id });
+    if (error) { lqMsg(msg, lqError(error), "error"); return; }
+    document.getElementById("lqEditor").classList.add("hidden");
+    document.getElementById("lqResults").classList.add("hidden");
+    lqLoadList();
+    return;
+  }
+  const { data, error } = await supabaseClient.rpc("admin_get_live", { p_event: id });
+  if (error || !data) { lqMsg(msg, lqError(error), "error"); return; }
+  if (act === "edit") lqOpenEditor(data, false);
+  else if (act === "copy") lqOpenEditor(data, true);
+  else if (act === "ann") {
+    const prizeLine = data.prize ? "\n🏆 Prizes: " + data.prize : "";
+    const text = "🔴 LIVE QUIZ NIGHT: " + data.title + "\n📚 " + data.subject + " · " + data.questions.length + " questions\n🕐 " + new Date(data.starts_at).toLocaleString() +
+      prizeLine + "\n\nPlay free on Busy Brains. Open the 🔴 Live tab and tap “Remind me”.\n" + LQ_SITE_URL;
+    lqCopy(text, msg, "Announcement copied. Paste it into your WhatsApp channel.");
+  } else if (act === "res") lqShowResults(id, data);
+});
+
+async function lqShowResults(id, ev) {
+  const box = document.getElementById("lqResults");
+  box.classList.remove("hidden");
+  document.getElementById("lqEditor").classList.add("hidden");
+  box.innerHTML = '<div class="hint">Loading results…</div>';
+  const { data, error } = await supabaseClient.rpc("admin_live_results", { p_event: id });
+  if (error) { box.textContent = lqError(error); return; }
+  const top = data.top || [], rem = data.reminders || [];
+  box.innerHTML =
+    '<div class="section-title" style="font-size:17px">Results: ' + escapeHtml(ev.title) + '</div>' +
+    (top.length ? top.map(r => '<div class="lq-rowx"><span>' + r.rank + '. <strong>' + escapeHtml(r.name) + '</strong> · ' + r.points + ' pts · ' + r.correct + ' right' +
+      (r.prize_contact ? ' · <strong>prize contact: ' + escapeHtml(r.prize_contact) + '</strong>' : '') + '</span></div>').join('') : '<div class="hint">No answers yet.</div>') +
+    '<div class="hint" style="margin-top:8px">Winners (top 3) can leave a WhatsApp number or email on the site after the quiz. It appears next to their name here.</div>' +
+    '<div class="actions" style="margin:12px 0"><button id="lqAward" class="btn btn-green" type="button">Award bonus points to top 3</button></div>' +
+    '<div id="lqResMsg" class="message"></div>' +
+    '<div style="margin-top:14px;font-weight:800">Reminder list (' + rem.length + ')</div>' +
+    (rem.length ? rem.map(r => '<div class="lq-rowx"><span>' + escapeHtml(r.name) + '</span><span>' + escapeHtml(r.contact) + '</span></div>').join('') +
+      '<button id="lqCopyRem" class="btn btn-light" type="button" style="margin-top:8px">Copy all contacts</button>' : '<div class="hint">Nobody has asked for a reminder yet.</div>');
+  const rm = document.getElementById("lqResMsg");
+  document.getElementById("lqAward").addEventListener("click", async () => {
+    if (!confirm("Add the bonus points to the top 3 players' main leaderboard? You can only do this once.")) return;
+    const { data: out, error: err } = await supabaseClient.rpc("admin_award_live", { p_event: id });
+    if (err) { lqMsg(rm, lqError(err), "error"); return; }
+    lqMsg(rm, "Awarded: " + out.map(w => w.name + " +" + w.points).join(", "), "success");
+    lqLoadList();
+  });
+  const cr = document.getElementById("lqCopyRem");
+  if (cr) cr.addEventListener("click", () => lqCopy(rem.map(r => r.contact).join("\n"), rm, "Contacts copied."));
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+
+/* =========================================================
+   TOURNAMENTS (admin)
+   ========================================================= */
+
+let trEditId = null;
+let trBreakTimer = null;
+const TR_TRACKS = { maths: "Mathematics", science: "Science", gk: "General Knowledge", literature: "Literature", stem: "STEM" };
+
+function trError(error) {
+  const m = (error && error.message) || "";
+  if (m.includes("bad_break")) return "Break settings are not valid.";
+  if (m.includes("need_rounds")) return "Add between 1 and 5 rounds.";
+  if (m.includes("bad_track")) return "Choose a field.";
+  if (m.includes("already_published")) return "This round's results are already published.";
+  if (m.includes("round_not_ended")) return "The round has not ended yet.";
+  if (m.includes("bad_cut")) return "The limit must be 0 or more.";
+  return lqError(error);
+}
+
+function trRoundTitle() {
+  const rounds = document.querySelectorAll("#trRounds .tr-round");
+  rounds.forEach((r, i) => {
+    const last = i === rounds.length - 1;
+    r.querySelector(".tr-rtitle").textContent = last ? "Round " + (i + 1) + " (Final)" : "Round " + (i + 1);
+    r.querySelector(".tr-elim").classList.toggle("hidden", last);
+    r.querySelector(".tr-finalnote").classList.toggle("hidden", !last);
+  });
+}
+
+function trParseBulk(text) {
+  const out = [];
+  const blocks = String(text || "").split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+  blocks.forEach((blk, bi) => {
+    const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
+    const q = lines[0], rest = lines.slice(1);
+    if (!rest.length) {
+      const m = q.match(/^(.*?)\s=\s(.+)$/);
+      if (!m) throw new Error("Question " + (bi + 1) + ": add options, or write 'question = answer'.");
+      out.push({ type: "gap", q: m[1].trim(), options: [], answer: 0, accepted: m[2].split("|").map(x => x.trim()).filter(Boolean), secs: null });
+      return;
+    }
+    const opts = []; let ans = -1;
+    rest.forEach(l => {
+      const star = l.startsWith("*"); if (star) l = l.slice(1).trim();
+      l = l.replace(/^[A-Fa-f][).:]\s*/, "").replace(/^[-•]\s*/, "").trim();
+      if (star) ans = opts.length;
+      opts.push(l);
+    });
+    if (opts.length < 2 || opts.length > 6 || ans < 0 || opts.some(o => !o)) throw new Error("Question " + (bi + 1) + ": needs 2 to 6 options and one marked with *.");
+    out.push({ type: "mc", q: q, options: opts, answer: ans, accepted: [], secs: null });
+  });
+  return out;
+}
+
+function trAddRound(data) {
+  data = data || {};
+  const box = document.createElement("div");
+  box.className = "tr-round";
+  box.innerHTML =
+    '<div class="lq-head"><strong class="tr-rtitle"></strong><span class="lq-tools"><button type="button" class="tr-del" title="Remove round">✕</button></span></div>' +
+    '<div class="row"><div class="form-group"><label>Seconds per question</label><input type="number" class="tr-secs" min="5" max="300" value="20"></div>' +
+    '<div class="form-group"><label>Seconds to show the answer</label><input type="number" class="tr-rev" min="2" max="30" value="5"></div></div>' +
+    '<div class="tr-elim"><div class="hint" style="margin:0 0 6px">Who stays in after this round (you can still change the limit during the break). Leave both empty to keep everyone who scored.</div>' +
+    '<div class="row"><div class="form-group"><label>Minimum points to advance</label><input type="number" class="tr-cut" min="0" placeholder="e.g. 600"></div>' +
+    '<div class="form-group"><label>Or top N advance</label><input type="number" class="tr-top" min="1" placeholder="e.g. 20"></div>' +
+    '<div class="form-group"><label>Always advance at least</label><input type="number" class="tr-minadv" min="1" value="3"></div></div></div>' +
+    '<div class="tr-finalnote hint hidden">Final round: nobody is eliminated. The top players by points win (ties are broken by total points over all rounds).</div>' +
+    '<div style="font-weight:800;margin-top:10px">Questions</div><div class="tr-q"></div>' +
+    '<button type="button" class="btn btn-light tr-addq">+ Add question</button> ' +
+    '<button type="button" class="btn btn-light tr-imp">Paste many questions</button>' +
+    '<div class="tr-impbox hidden" style="margin-top:8px"><div class="hint">One question per block, blank line between. Put * before the right option. Gap question: question = answer | other answer.</div>' +
+    '<textarea class="tr-imptext" style="width:100%;min-height:140px;font:12px monospace" placeholder="What is 7 x 8?&#10;A) 54&#10;*B) 56&#10;C) 64&#10;&#10;Capital of Ghana? = Accra"></textarea>' +
+    '<button type="button" class="btn btn-green tr-impgo">Add these questions</button> <span class="hint tr-impmsg"></span></div>';
+  document.getElementById("trRounds").appendChild(box);
+  const cont = box.querySelector(".tr-q");
+  lqWire(cont);
+  if (data.secs) box.querySelector(".tr-secs").value = data.secs;
+  if (data.reveal_secs) box.querySelector(".tr-rev").value = data.reveal_secs;
+  if (data.cut_points != null) box.querySelector(".tr-cut").value = data.cut_points;
+  if (data.cut_top_n != null) box.querySelector(".tr-top").value = data.cut_top_n;
+  if (data.min_advance) box.querySelector(".tr-minadv").value = data.min_advance;
+  if (data.questions && data.questions.length) data.questions.forEach(q => lqAddQuestion(q, cont));
+  else { lqAddQuestion(null, cont); lqAddQuestion(null, cont); }
+  box.querySelector(".tr-addq").addEventListener("click", () => lqAddQuestion(null, cont));
+  box.querySelector(".tr-imp").addEventListener("click", () => box.querySelector(".tr-impbox").classList.toggle("hidden"));
+  box.querySelector(".tr-impgo").addEventListener("click", () => {
+    const msg = box.querySelector(".tr-impmsg");
+    try {
+      const qs = trParseBulk(box.querySelector(".tr-imptext").value);
+      if (!qs.length) throw new Error("Nothing to add.");
+      cont.querySelectorAll(".lq-card").forEach(c => { const t = c.querySelector(".lq-text"); if (t && !t.value.trim()) c.remove(); });
+      qs.forEach(q => lqAddQuestion(q, cont));
+      lqRenumber(cont);
+      box.querySelector(".tr-imptext").value = "";
+      msg.textContent = "Added " + qs.length + " question(s).";
+    } catch (e) { msg.textContent = e.message; }
+  });
+  box.querySelector(".tr-del").addEventListener("click", () => {
+    if (document.querySelectorAll("#trRounds .tr-round").length > 1) { box.remove(); trRoundTitle(); }
+  });
+  trRoundTitle();
+}
+
+function trOpenEditor(data, asTemplate) {
+  trEditId = data && !asTemplate ? data.id : null;
+  document.getElementById("trEditor").classList.remove("hidden");
+  document.getElementById("trManage").classList.add("hidden");
+  document.getElementById("trEditorTitle").textContent = trEditId ? "Edit tournament" : "New tournament";
+  const set = (id, v) => { document.getElementById(id).value = v == null ? "" : v; };
+  set("trTitle", data ? data.title : ""); set("trTrack", data ? data.track : "maths");
+  set("trDesc", data ? data.description : ""); set("trPrize", data ? data.prize : "");
+  set("trMin", data ? data.min_players : 5); set("trMax", data ? data.max_players : "");
+  set("trFee", data ? data.fee_ghs : 0); set("trWinners", data ? data.winners_count : 3);
+  set("trStart", data && !asTemplate ? lqLocalValue(new Date(data.starts_at)) : "");
+  set("trRegOpens", data && !asTemplate && data.reg_opens ? lqLocalValue(new Date(data.reg_opens)) : "");
+  const br = data ? data.break_secs + "|" + data.publish_secs : "300|240";
+  const sel = document.getElementById("trBreak");
+  sel.value = [...sel.options].some(o => o.value === br) ? br : "300|240";
+  document.getElementById("trPublished").checked = data ? data.published : true;
+  document.getElementById("trRounds").innerHTML = "";
+  if (data && data.rounds && data.rounds.length) data.rounds.forEach(trAddRound);
+  else { trAddRound(); trAddRound(); trAddRound(); }
+  hideMessage(document.getElementById("trSaveMessage"));
+  document.getElementById("trEditor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+document.getElementById("trNew").addEventListener("click", () => trOpenEditor(null));
+document.getElementById("trAddRound").addEventListener("click", () => {
+  if (document.querySelectorAll("#trRounds .tr-round").length < 5) trAddRound();
+});
+document.getElementById("trCancel").addEventListener("click", () => document.getElementById("trEditor").classList.add("hidden"));
+
+document.getElementById("trSave").addEventListener("click", async () => {
+  const msg = document.getElementById("trSaveMessage");
+  hideMessage(msg);
+  const val = (id) => document.getElementById(id).value.trim();
+  const numOrNull = (id) => (val(id) === "" ? null : Number(val(id)));
+  if (val("trTitle").length < 3) { lqMsg(msg, "Give the tournament a title (at least 3 letters).", "error"); return; }
+  if (!val("trStart")) { lqMsg(msg, "Choose when round 1 starts.", "error"); return; }
+  const start = new Date(val("trStart"));
+  if (!trEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, "Round 1 must start in the future.", "error"); return; }
+  const reg = val("trRegOpens") ? new Date(val("trRegOpens")) : null;
+  if (reg && reg.getTime() >= start.getTime()) { lqMsg(msg, "Registration must open before round 1 starts.", "error"); return; }
+  const [brk, pub] = val("trBreak").split("|").map(Number);
+  const rounds = [];
+  const boxes = document.querySelectorAll("#trRounds .tr-round");
+  for (let i = 0; i < boxes.length; i++) {
+    const b = boxes[i];
+    let questions;
+    try { questions = lqReadQuestions(b.querySelector(".tr-q")); } catch (err) { lqMsg(msg, "Round " + (i + 1) + ": " + err.message, "error"); return; }
+    const secs = Number(b.querySelector(".tr-secs").value), rev = Number(b.querySelector(".tr-rev").value);
+    if (!(secs >= 5 && secs <= 300) || !(rev >= 2 && rev <= 30)) { lqMsg(msg, "Round " + (i + 1) + ": timers must be 5 to 300 seconds, and 2 to 30 for the answer.", "error"); return; }
+    const cut = b.querySelector(".tr-cut").value, top = b.querySelector(".tr-top").value;
+    rounds.push({ secs: secs, reveal_secs: rev, cut_points: i < boxes.length - 1 && cut !== "" ? Number(cut) : null,
+      cut_top_n: i < boxes.length - 1 && top !== "" ? Number(top) : null, min_advance: Number(b.querySelector(".tr-minadv").value) || 3, questions: questions });
+  }
+  const payload = {
+    title: val("trTitle"), track: val("trTrack"), description: val("trDesc"), prize: val("trPrize"),
+    starts_at: start.toISOString(), reg_opens: reg ? reg.toISOString() : null,
+    min_players: Number(val("trMin")) || 5, max_players: numOrNull("trMax"), fee_ghs: Number(val("trFee")) || 0,
+    winners_count: Number(val("trWinners")) || 3, break_secs: brk, publish_secs: pub,
+    published: document.getElementById("trPublished").checked, rounds: rounds
+  };
+  const btn = document.getElementById("trSave");
+  btn.disabled = true;
+  const { error } = await supabaseClient.rpc("admin_save_tournament", { p_id: trEditId, p: payload });
+  btn.disabled = false;
+  if (error) { lqMsg(msg, trError(error), "error"); return; }
+  lqMsg(msg, "Saved. " + rounds.length + " rounds, starts " + start.toLocaleString() + ".", "success");
+  trEditId = null;
+  trLoadList();
+});
+
+
+/* ---------- email list ---------- */
+let emRows = [];
+async function emFillTournaments() {
+  const sel = document.getElementById("emTournament");
+  const { data } = await supabaseClient.rpc("admin_list_tournaments");
+  sel.innerHTML = '<option value="">Everyone</option>' + (data || []).map(t => '<option value="' + t.id + '">' + escapeHtml(t.title) + '</option>').join("");
+}
+document.addEventListener("click", async (e) => {
+  const id = e.target.id;
+  if (id === "emLoad") {
+    const msg = document.getElementById("emMsg"); msg.textContent = "Loading…";
+    const t = document.getElementById("emTournament").value || null;
+    const { data, error } = await supabaseClient.rpc("admin_email_list", { p_tournament: t });
+    if (error) { msg.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-rooms-accounts.sql in Supabase first." : "Could not load the list."; return; }
+    emRows = data.rows || [];
+    document.getElementById("emBox").value = emRows.map(r => r.email).join(", ");
+    msg.textContent = emRows.length + " email(s)" + (t ? " registered for this tournament" : " in total") + ".";
+    document.getElementById("emCopy").disabled = document.getElementById("emCsv").disabled = !emRows.length;
+  }
+  if (id === "emCopy") {
+    const box = document.getElementById("emBox"); box.select();
+    try { await navigator.clipboard.writeText(box.value); document.getElementById("emMsg").textContent = "Copied " + emRows.length + " emails."; }
+    catch (err) { document.execCommand("copy"); document.getElementById("emMsg").textContent = "Copied."; }
+  }
+  if (id === "emCsv") {
+    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const csv = "email,username,certificate_name\n" + emRows.map(r => [r.email, r.username, r.cert_name].map(q).join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "busy-brains-emails.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+});
+
+
+
+/* ---------- SMS ---------- */
+async function smsFn(body) {
+  const { data, error } = await supabaseClient.functions.invoke("moolre", { body });
+  if (error) {
+    let m = ""; try { m = (await error.context.json()).error; } catch (e) {}
+    const names = { sms_not_configured: "Add MOOLRE_VASKEY and MOOLRE_SENDERID in Supabase secrets first.", bad_message: "Write a message of 5 to 306 characters.", bad_phone: "Use a Ghana mobile number like 0241234567.", not_admin: "Sign in as admin first." };
+    throw new Error(names[m] || m || "Request failed. Is the moolre function deployed?");
+  }
+  return data;
+}
+async function smsFill() {
+  const sel = document.getElementById("smsTournament");
+  const { data } = await supabaseClient.rpc("admin_list_tournaments");
+  sel.innerHTML = (data || []).map(t => '<option value="' + t.id + '">' + escapeHtml(t.title) + ' (' + t.status + ')</option>').join("") || '<option value="">No tournaments yet</option>';
+  if (sel.value) smsLoad();
+}
+async function smsLoad() {
+  const id = document.getElementById("smsTournament").value, info = document.getElementById("smsInfo"), msg = document.getElementById("smsMsg");
+  const send = document.getElementById("smsSend"), auto = document.getElementById("smsAuto");
+  send.disabled = true; auto.disabled = true;
+  if (!id) { info.textContent = ""; return; }
+  const { data, error } = await supabaseClient.rpc("admin_sms_overview", { p_tournament: id });
+  if (error) { info.textContent = ""; msg.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-sms.sql in Supabase first." : "Could not load."; msg.className = "message error"; return; }
+  info.innerHTML = "<strong>" + data.with_phone + "</strong> of " + data.registered + " registered players can receive SMS. Sent so far: " + data.sent + (data.failed ? " · problems: " + data.failed : "") +
+    (data.recent && data.recent.length ? "<br>" + data.recent.map(r => escapeHtml(r.kind) + ": " + r.sent + " sent" + (r.problems ? ", " + r.problems + " problems" : "")).join(" · ") : "");
+  auto.checked = !!data.auto; auto.disabled = false;
+  send.disabled = data.with_phone === 0; send.dataset.n = data.with_phone;
+}
+document.getElementById("smsLoad").addEventListener("click", smsLoad);
+document.getElementById("smsTournament").addEventListener("change", smsLoad);
+document.getElementById("smsText").addEventListener("input", (e) => {
+  const n = e.target.value.length; document.getElementById("smsCount").textContent = n + " characters · " + (n <= 160 ? "1 SMS" : "2 SMS each") + " per person";
+});
+document.getElementById("smsAuto").addEventListener("change", async (e) => {
+  const { error } = await supabaseClient.rpc("admin_sms_auto", { p_tournament: document.getElementById("smsTournament").value, p_on: e.target.checked });
+  const msg = document.getElementById("smsMsg");
+  if (error) { e.target.checked = !e.target.checked; showMessage(msg, "Could not change that.", "error"); } else showMessage(msg, e.target.checked ? "Automatic reminders are on. Make sure the 5-minute schedule is set up in Supabase." : "Automatic reminders are off.", "success");
+});
+document.getElementById("smsSend").addEventListener("click", async () => {
+  const msg = document.getElementById("smsMsg"), text = document.getElementById("smsText").value.trim(), n = document.getElementById("smsSend").dataset.n;
+  if (text.length < 5) { showMessage(msg, "Write the message first.", "error"); return; }
+  if (!confirm("Send this SMS to " + n + " player(s)?\n\n" + text)) return;
+  showMessage(msg, "Sending…", "success");
+  try {
+    const r = await smsFn({ action: "sms_send", tournament: document.getElementById("smsTournament").value, message: text });
+    showMessage(msg, r.ok ? "Sent to " + r.sent + " player(s)." : r.sent + " sent, " + r.failed + " failed (code " + (r.code || "?") + "). Check your sender name and SMS credits in Moolre.", r.ok ? "success" : "error");
+    smsLoad();
+  } catch (e) { showMessage(msg, e.message, "error"); }
+});
+document.getElementById("smsTest").addEventListener("click", async () => {
+  const msg = document.getElementById("smsMsg"), text = document.getElementById("smsText").value.trim() || "Busy Brains test message";
+  try {
+    const r = await smsFn({ action: "sms_send", test_to: document.getElementById("smsTestTo").value, message: text.length < 5 ? "Busy Brains test message" : text });
+    showMessage(msg, r.ok ? "Test sent. Check your phone." : "Moolre said no (code " + (r.code || "?") + "): " + (r.message || ""), r.ok ? "success" : "error");
+  } catch (e) { showMessage(msg, e.message, "error"); }
+});
+
+/* ---------- payments ---------- */
+const PAY_STATUS = { success: "paid", pending: "waiting", otp: "needs code", failed: "failed", initiated: "started" };
+async function payFill() {
+  const sel = document.getElementById("payTournament");
+  const { data } = await supabaseClient.rpc("admin_list_tournaments");
+  sel.innerHTML = (data || []).filter(t => t.fee_ghs > 0).map(t => '<option value="' + t.id + '">' + escapeHtml(t.title) + ' (GH₵' + t.fee_ghs + ')</option>').join("") || '<option value="">No paid tournaments yet</option>';
+}
+async function payFn(body) {
+  const { data, error } = await supabaseClient.functions.invoke("moolre", { body });
+  if (error) { let m = ""; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === "payments_not_configured" ? "Add your Moolre keys in Supabase secrets first." : m || "Request failed."); }
+  return data;
+}
+async function payLoad() {
+  const id = document.getElementById("payTournament").value, box = document.getElementById("payBody"), msg = document.getElementById("payMsg");
+  if (!id) { box.textContent = ""; return; }
+  const { data, error } = await supabaseClient.rpc("admin_payments", { p_tournament: id });
+  if (error) { msg.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-payments.sql in Supabase first." : "Could not load payments."; return; }
+  const money = v => "GH₵" + Number(v).toFixed(2);
+  let h = '<div><strong>Collected ' + money(data.collected) + '</strong> · refunded ' + money(data.refunded) + ' · prizes paid ' + money(data.paid_out) + '</div>';
+  h += '<div style="font-weight:800;margin-top:12px">Refunds due (' + data.refund_due.length + ')</div>';
+  if (data.refund_due.length) {
+    h += data.refund_due.map(r => '<div class="lq-event"><div>' + escapeHtml(r.name || r.username) + ' · ' + money(r.amount) + ' · ' + escapeHtml(r.network) + ' ' + escapeHtml(r.momo) + '</div></div>').join("");
+    h += '<button class="btn btn-green" type="button" id="payRefundAll">Refund all ' + data.refund_due.length + ' via Moolre</button> <button class="btn btn-light" type="button" id="payCopyRefunds">Copy list</button>';
+  } else h += '<div class="hint">Nobody is waiting for a refund.</div>';
+  h += '<div style="font-weight:800;margin-top:12px">Winners</div>';
+  h += data.winners.length ? data.winners.map(w => '<div class="lq-event" data-user="' + escapeHtml(w.username) + '"><div>#' + w.rank + ' ' + escapeHtml(w.name || w.username) + '</div><div class="actions">' +
+    (w.paid ? '<span class="hint">prize sent</span>' :
+      '<input class="pw-amt" type="number" min="1" placeholder="GH₵" style="width:80px"> <select class="pw-net"><option' + (w.network === "MTN" ? " selected" : "") + '>MTN</option><option' + (w.network === "TELECEL" ? " selected" : "") + '>TELECEL</option><option' + (w.network === "AT" ? " selected" : "") + '>AT</option></select> ' +
+      '<input class="pw-momo" value="' + escapeHtml(w.momo || "") + '" placeholder="MoMo number" style="width:120px"> <button class="btn btn-dark pw-go" type="button">Send prize</button>') + '</div></div>').join("") : '<div class="hint">Winners appear after the final round is published. Data bundle and Premium prizes are given outside this panel.</div>';
+  h += '<div style="font-weight:800;margin-top:12px">Refunds and prizes sent</div>';
+  h += data.transfers.length ? data.transfers.map(t => '<div class="hint">' + escapeHtml(t.kind) + ' · ' + escapeHtml(t.username) + ' · ' + money(t.amount) + ' · ' + escapeHtml(PAY_STATUS[t.status] || t.status) + (t.note ? ' · ' + escapeHtml(t.note) : '') + '</div>').join("") : '<div class="hint">None yet.</div>';
+  h += '<div style="font-weight:800;margin-top:12px">Entries (' + data.entries.length + ')</div>' + data.entries.map(e => '<div class="hint">' + escapeHtml(e.name || e.username) + ' · ' + escapeHtml(e.network) + ' ' + escapeHtml(e.momo) + ' · ' + escapeHtml(PAY_STATUS[e.status] || e.status) + (e.note ? ' · ' + escapeHtml(e.note) : '') + '</div>').join("");
+  box.innerHTML = h; box._refunds = data.refund_due; msg.textContent = "";
+}
+document.addEventListener("click", async (e) => {
+  const id = e.target.id, msg = document.getElementById("payMsg");
+  try {
+    if (id === "payLoad") await payLoad();
+    if (id === "payRecheck") { msg.textContent = "Checking…"; await payFn({ action: "recheck", tournament: document.getElementById("payTournament").value }); await payLoad(); msg.textContent = "Checked."; }
+    if (id === "payCopyRefunds") {
+      const rows = document.getElementById("payBody")._refunds || [];
+      const text = rows.map(r => (r.name || r.username) + "\t" + r.network + "\t" + r.momo + "\tGH₵" + Number(r.amount).toFixed(2)).join("\n");
+      try { await navigator.clipboard.writeText(text); msg.textContent = "Copied."; } catch (err) { window.prompt("Copy this:", text); }
+    }
+    if (id === "payRefundAll") {
+      const rows = document.getElementById("payBody")._refunds || [];
+      if (!confirm("Send " + rows.length + " refunds now?")) return;
+      msg.textContent = "Sending refunds…";
+      const r = await payFn({ action: "refund", entries: rows.map(x => x.id) });
+      const ok = r.results.filter(x => x.state === "success").length, wait = r.results.filter(x => x.state === "pending").length;
+      await payLoad(); document.getElementById("payMsg").textContent = ok + " refunded, " + wait + " waiting, " + (r.results.length - ok - wait) + " need attention.";
+    }
+    if (e.target.classList.contains("pw-go")) {
+      const row = e.target.closest("[data-user]"), amt = +row.querySelector(".pw-amt").value;
+      if (!(amt > 0)) { msg.textContent = "Type the prize amount in cedis."; return; }
+      if (!confirm("Send GH₵" + amt + " to " + row.dataset.user + "?")) return;
+      msg.textContent = "Sending…";
+      const r = await payFn({ action: "payout", tournament: document.getElementById("payTournament").value, username: row.dataset.user, amount: amt,
+        momo: row.querySelector(".pw-momo").value, network: row.querySelector(".pw-net").value, note: "prize" });
+      await payLoad(); document.getElementById("payMsg").textContent = r.state === "success" ? "Prize sent." : r.state === "pending" ? "Prize is on its way. Use Re-check later." : "The prize did not go through: " + (r.code || r.error || "");
+    }
+  } catch (err) { msg.textContent = err.message || "Something went wrong."; }
+});
+
+
+/* ---------- community moderation ---------- */
+let modMode = "qa";
+function modWhen(ts) { return new Date(ts).toLocaleString([], { dateStyle: "short", timeStyle: "short" }); }
+async function modLoad(mode) {
+  modMode = mode || modMode;
+  document.querySelectorAll("[data-mod]").forEach(b => { b.classList.toggle("btn-dark", b.dataset.mod === modMode); b.classList.toggle("btn-light", b.dataset.mod !== modMode); });
+  const box = document.getElementById("modBody"), msg = document.getElementById("modMsg"); msg.textContent = "Loading…";
+  let res;
+  if (modMode === "qa") res = await supabaseClient.rpc("admin_qa_list", { p_status: "pending" });
+  else if (modMode === "chat") res = await supabaseClient.rpc("admin_chat_recent", { p_room: document.getElementById("modRoom").value || null });
+  else res = await supabaseClient.rpc("admin_pdf_list");
+  if (res.error) { msg.textContent = /does not exist|schema cache|PGRST/i.test(res.error.message || "") ? "Run busy-brains-chat.sql in Supabase first." : "Could not load."; box.innerHTML = ""; return; }
+  const rows = res.data || []; msg.textContent = rows.length + " item(s)";
+  if (!rows.length) { box.innerHTML = '<div class="hint">Nothing here right now.</div>'; return; }
+  box.innerHTML = rows.map(r => {
+    if (modMode === "qa") return '<div class="lq-event" data-id="' + r.id + '"><div><strong>' + escapeHtml(r.name) + '</strong> ' + (r.parent_id ? '(answer to: ' + escapeHtml((r.question || "").slice(0, 80)) + ')' : '· ' + escapeHtml(r.subject || "")) +
+      '<br>' + escapeHtml(r.body) + '<br><span class="hint">' + modWhen(r.ts) + '</span></div><div class="actions"><button class="btn btn-green" data-qa="approved">Approve</button> <button class="btn btn-light" data-qa="hidden">Hide</button></div></div>';
+    if (modMode === "chat") return '<div class="lq-event" data-id="' + r.id + '" data-user="' + escapeHtml(r.username) + '"><div><strong>' + escapeHtml(r.name) + '</strong> · ' + escapeHtml(r.room) + ' · ' + modWhen(r.ts) +
+      (r.reports ? ' · <span style="color:#b64031">' + r.reports + ' report(s)</span>' : '') + (r.hidden ? ' · hidden' : '') + (r.muted ? ' · muted' : '') + '<br>' + escapeHtml(r.body) + '</div>' +
+      '<div class="actions"><button class="btn btn-light" data-chat="' + (r.hidden ? "show" : "hide") + '">' + (r.hidden ? "Show" : "Hide") + '</button> <button class="btn btn-light" data-chat="mute">Mute 24h</button> <button class="btn btn-light" data-chat="unmute">Unmute</button></div></div>';
+    return '<div class="lq-event" data-id="' + r.id + '"><div><strong>' + escapeHtml(r.title) + '</strong> · ' + escapeHtml(r.subject || "") + ' · by ' + escapeHtml(r.name) + ' · ' + escapeHtml(r.status) + '<br><span class="hint">Open Supabase → Storage → submissions → ' + escapeHtml(r.path) + ' to read it. ' + modWhen(r.ts) + '</span></div>' +
+      '<div class="actions"><button class="btn btn-green" data-pdf="approved">Approved</button> <button class="btn btn-light" data-pdf="rejected">Reject</button></div></div>';
+  }).join("");
+}
+document.addEventListener("click", async (e) => {
+  const t = e.target, row = t.closest("[data-id]");
+  try {
+    if (t.dataset.mod) return modLoad(t.dataset.mod);
+    if (!row) return;
+    if (t.dataset.qa) await supabaseClient.rpc("admin_qa_set", { p_id: row.dataset.id, p_status: t.dataset.qa });
+    else if (t.dataset.pdf) await supabaseClient.rpc("admin_pdf_set", { p_id: row.dataset.id, p_status: t.dataset.pdf });
+    else if (t.dataset.chat === "hide" || t.dataset.chat === "show") await supabaseClient.rpc("admin_chat_hide", { p_id: +row.dataset.id, p_hidden: t.dataset.chat === "hide" });
+    else if (t.dataset.chat === "mute") await supabaseClient.rpc("admin_chat_mute", { p_username: row.dataset.user, p_hours: 24, p_reason: "chat moderation" });
+    else if (t.dataset.chat === "unmute") await supabaseClient.rpc("admin_chat_mute", { p_username: row.dataset.user, p_hours: 0 });
+    else return;
+    modLoad();
+  } catch (err) { document.getElementById("modMsg").textContent = "Something went wrong."; }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "modRoom") modLoad("chat"); });
+
+async function trLoadList() {
+  const box = document.getElementById("trList");
+  const { data, error } = await supabaseClient.rpc("admin_list_tournaments");
+  if (error) { box.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-tournaments.sql in Supabase first." : trError(error); return; }
+  if (!data || !data.length) { box.textContent = "No tournaments yet. Press “New tournament”."; return; }
+  box.innerHTML = data.map(t => {
+    const when = new Date(t.starts_ms).toLocaleString();
+    return '<div class="lq-event"><div><span class="lq-pill ' + (t.status === "running" ? "live" : t.status === "registration" ? "upcoming" : "") + '">' + t.status.toUpperCase() + '</span> <strong>' + escapeHtml(t.title) + '</strong> <span class="hint">(' + escapeHtml(TR_TRACKS[t.track] || t.track) + ')</span>' +
+      (t.published ? "" : ' <span class="hint">(hidden)</span>') +
+      '<div class="hint" style="margin:4px 0 0">' + escapeHtml(when) + ' · ' + t.rounds + ' rounds · ' + t.registered + ' registered (min ' + t.min_players + ')' + (t.status !== "registration" ? ' · ' + t.active + ' still in' : '') + '</div></div>' +
+      '<div class="actions">' +
+      (t.status === "registration" ? '<button class="btn btn-light" type="button" data-tra="edit" data-id="' + t.id + '">Edit</button>' : '') +
+      '<button class="btn btn-dark" type="button" data-tra="manage" data-id="' + t.id + '">Manage</button>' +
+      '<button class="btn btn-light" type="button" data-tra="copy" data-id="' + t.id + '">Use as template</button>' +
+      '<button class="btn btn-red" type="button" data-tra="del" data-id="' + t.id + '">Delete</button></div></div>';
+  }).join("");
+}
+
+document.getElementById("trList").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-tra]");
+  if (!b) return;
+  const id = b.dataset.id, act = b.dataset.tra, msg = document.getElementById("trMessage");
+  hideMessage(msg);
+  if (act === "del") {
+    if (!confirm("Delete this tournament with all its players and results? This cannot be undone.")) return;
+    const { error } = await supabaseClient.rpc("admin_delete_tournament", { p_id: id });
+    if (error) { lqMsg(msg, trError(error), "error"); return; }
+    document.getElementById("trEditor").classList.add("hidden"); document.getElementById("trManage").classList.add("hidden");
+    trLoadList(); return;
+  }
+  const { data, error } = await supabaseClient.rpc("admin_get_tournament", { p_id: id });
+  if (error || !data) { lqMsg(msg, trError(error), "error"); return; }
+  if (act === "edit") trOpenEditor(data, false);
+  else if (act === "copy") trOpenEditor(data, true);
+  else if (act === "manage") trManage(data);
+});
+
+/* ---------- manage: players, break panel, results ---------- */
+
+async function trManage(t) {
+  if (trBreakTimer) { clearInterval(trBreakTimer); trBreakTimer = null; }
+  const box = document.getElementById("trManage");
+  box.classList.remove("hidden");
+  document.getElementById("trEditor").classList.add("hidden");
+  box.innerHTML = '<div class="section-title" style="font-size:17px">' + escapeHtml(t.title) + '</div>' +
+    '<div id="trRoundPanels"></div><div id="trPlayers" style="margin-top:18px"></div><div id="trResults" style="margin-top:18px"></div>';
+  const panels = document.getElementById("trRoundPanels");
+  (t.rounds || []).forEach((r, i) => {
+    const d = document.createElement("div");
+    d.className = "tr-round";
+    d.innerHTML = '<div class="lq-head"><strong>Round ' + (i + 1) + (i === t.rounds.length - 1 ? " (Final)" : "") + '</strong><span class="hint">' + new Date(r.starts_ms).toLocaleTimeString() + ' to ' + new Date(r.end_ms).toLocaleTimeString() + '</span>' +
+      '<button class="btn btn-dark tr-open" type="button" style="margin-left:auto">Open break panel</button></div><div class="tr-panel"></div>';
+    d.querySelector(".tr-open").addEventListener("click", () => trBreakPanel(t, r, d.querySelector(".tr-panel")));
+    panels.appendChild(d);
+  });
+  trPlayers(t);
+  trResults(t);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function trPlayers(t) {
+  const box = document.getElementById("trPlayers");
+  const { data, error } = await supabaseClient.rpc("admin_tournament_players", { p_id: t.id });
+  if (error) { box.textContent = trError(error); return; }
+  box.innerHTML = '<div style="font-weight:800">Participants (' + data.length + ')</div>' +
+    (data.length ? data.map(p => '<div class="lq-rowx"><span><strong>' + escapeHtml(p.username) + '</strong> · ' + escapeHtml(p.cert_name) + ' · ' + escapeHtml(p.status) +
+      (p.eliminated_round ? ' (out in round ' + p.eliminated_round + ')' : '') + '</span>' +
+      (p.status === "active" || p.status === "eliminated" ? '<button class="lq-mini" type="button" data-dq="' + escapeHtml(p.username) + '">Disqualify</button>' : '') + '</div>').join("") : '<div class="hint">Nobody has registered yet.</div>');
+  box.querySelectorAll("[data-dq]").forEach(b => b.addEventListener("click", async () => {
+    if (!confirm("Disqualify " + b.dataset.dq + "? They can no longer play in this tournament.")) return;
+    const { error: err } = await supabaseClient.rpc("admin_set_player_status", { p_id: t.id, p_username: b.dataset.dq, p_status: "disqualified" });
+    if (err) { lqMsg(document.getElementById("trMessage"), trError(err), "error"); return; }
+    trPlayers(t);
+  }));
+}
+
+async function trBreakPanel(t, r, panel) {
+  const render = async (cut, keepInput) => {
+    const { data, error } = await supabaseClient.rpc("admin_round_preview", { p_event: r.event_id, p_cut: cut, p_top: null });
+    if (error) { panel.textContent = trError(error); return; }
+    const pts = data.players.map(p => p.points), max = Math.max(1, ...pts);
+    const buckets = new Array(10).fill(0);
+    pts.forEach(v => { buckets[Math.min(9, Math.floor(v / max * 10))]++; });
+    const bmax = Math.max(1, ...buckets);
+    const adv = data.players.filter(p => p.advance).length;
+    const pubAt = r.end_ms + t.publish_secs * 1000;
+    const prev = document.getElementById("trCutInput");
+    const typed = keepInput && prev ? prev.value : (data.override != null ? data.override : data.saved_cut != null ? data.saved_cut : "");
+    panel.innerHTML =
+      '<div class="hint">' + (data.published ? "Results are published." : data.ended ? 'Results publish automatically in <strong id="trCountdown"></strong>.' : "The round is still running.") + '</div>' +
+      '<div style="margin:8px 0"><strong>' + data.players.length + '</strong> players · <strong>' + adv + '</strong> would advance' + (data.final ? " (winners)" : "") +
+      (data.effective_cut != null ? ' · limit ' + data.effective_cut + ' points' : '') + ' · always at least ' + data.min_advance + ' advance</div>' +
+      '<div class="tr-hist" title="Score spread (low to high)">' + buckets.map(c => '<div style="height:' + Math.round(c / bmax * 100) + '%" title="' + c + ' players"></div>').join("") + '</div>' +
+      (data.final ? '' : '<div class="row"><div class="form-group"><label>Minimum points to advance</label><input id="trCutInput" type="number" min="0" value="' + escapeHtml(String(typed)) + '"></div></div>' +
+        '<div class="actions"><button id="trPreview" class="btn btn-light" type="button">Preview this limit</button><button id="trApply" class="btn btn-green" type="button"' + (data.published ? " disabled" : "") + '>Save limit</button></div>') +
+      '<div class="actions" style="margin-top:8px"><button id="trPublishNow" class="btn btn-dark" type="button"' + (data.published || !data.ended ? " disabled" : "") + '>Publish results now</button><button id="trRefresh" class="btn btn-light" type="button">Refresh</button></div>' +
+      '<div id="trPanelMsg" class="message"></div>' +
+      data.players.slice(0, 60).map(p => '<div class="lq-rowx"><span>#' + p.rank + ' ' + escapeHtml(p.name) + '</span><span>' + p.points + ' pts · <span class="' + (p.advance ? "tr-ok" : "tr-no") + '">' + (p.advance ? (data.final ? "win" : "advances") : "out") + '</span></span></div>').join("");
+    const msg = document.getElementById("trPanelMsg");
+    const cutVal = () => { const el = document.getElementById("trCutInput"); if (!el) return null; const v = el.value.trim(); return v === "" ? null : Number(v); };
+    if (document.getElementById("trPreview")) document.getElementById("trPreview").addEventListener("click", () => render(cutVal(), true));
+    if (document.getElementById("trApply")) document.getElementById("trApply").addEventListener("click", async () => {
+      const { error: err } = await supabaseClient.rpc("admin_set_cut", { p_event: r.event_id, p_cut: cutVal() });
+      lqMsg(msg, err ? trError(err) : "Limit saved. It will be used when the results publish.", err ? "error" : "success");
+    });
+    document.getElementById("trPublishNow").addEventListener("click", async () => {
+      if (!confirm("Publish now? Players will immediately see who advanced.")) return;
+      const { error: err } = await supabaseClient.rpc("admin_publish_round", { p_event: r.event_id });
+      if (err) { lqMsg(msg, trError(err), "error"); return; }
+      render(null, false); trPlayers(t); trLoadList();
+    });
+    document.getElementById("trRefresh").addEventListener("click", () => render(cutVal(), true));
+    const cd = document.getElementById("trCountdown");
+    if (trBreakTimer) clearInterval(trBreakTimer);
+    if (cd) {
+      const tick = () => { const left = Math.max(0, pubAt - Date.now()); const s = Math.ceil(left / 1000); cd.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (left <= 0) { clearInterval(trBreakTimer); setTimeout(() => render(null, false), 1500); } };
+      tick(); trBreakTimer = setInterval(tick, 1000);
+    }
+  };
+  render(null, false);
+}
+
+async function trResults(t) {
+  const box = document.getElementById("trResults");
+  const { data, error } = await supabaseClient.rpc("admin_tournament_results", { p_id: t.id });
+  if (error) { box.textContent = trError(error); return; }
+  const rounds = data.rounds || [];
+  box.innerHTML = '<div style="font-weight:800">Published results</div>' + (rounds.some(r => r.published) ? rounds.filter(r => r.published).map(r =>
+    '<div style="margin-top:10px"><strong>Round ' + r.round_no + '</strong></div>' + r.rows.slice(0, 30).map(x => '<div class="lq-rowx"><span>#' + x.rank + ' ' + escapeHtml(x.name) + ' (' + escapeHtml(x.cert_name) + ')</span><span>' + x.points + ' pts · ' + (x.advanced ? "advanced" : "out") + '</span></div>').join("")).join("") : '<div class="hint">No results yet.</div>');
+}
+
+
+/* ---------- tabs: one group of tools at a time (only the ones this admin may use) ---------- */
+(function () {
+  const bar = document.getElementById("tabbar");
+  if (!bar) return;
+  const ORDER = ["library", "compete", "premium", "community", "payments", "email", "team"];
+  function allowed() { return ORDER.filter((t) => t === "team" ? false : can(t)); }
+  function show(name) {
+    const ok = allowed();
+    if (ok.indexOf(name) === -1) name = ok[0] || "library";
+    document.querySelectorAll(".section[data-tab]").forEach((el) => el.classList.toggle("tab-off", el.dataset.tab !== name));
+    bar.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.go === name); b.classList.toggle("hidden", ok.indexOf(b.dataset.go) === -1); });
+    document.querySelector(".stats") && document.querySelector(".stats").classList.toggle("hidden", !can("library"));
+    try { localStorage.setItem("bb_admin_tab", name); } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + "#" + name); } catch (e) {}
+  }
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-go]");
+    if (b) { show(b.dataset.go); window.scrollTo(0, 0); }
+  });
+  window.bbTabs = { refresh() {
+    let start = (location.hash || "").replace("#", "");
+    if (allowed().indexOf(start) === -1) { try { start = localStorage.getItem("bb_admin_tab") || ""; } catch (e) { start = ""; } }
+    show(start);
+  } };
+  // until we know who is signed in, show nothing from the tool tabs
+  document.querySelectorAll(".section[data-tab]").forEach((el) => el.classList.add("tab-off"));
+})();
+
 </script>
+
 </body>
 </html>
