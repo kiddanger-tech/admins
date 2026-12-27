@@ -52,6 +52,20 @@
        LOGIN
     ========================= */
 
+    .q-box { background: #fff; border: 1px solid #e6dfd0; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .q-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+    .q-opts label { display: flex; gap: 8px; align-items: center; margin: 4px 0; font-weight: 500; text-align: left; }
+    .q-opts input[type=text] { flex: 1; }
+    .q-card { background: #fff; border: 1px solid #e6dfd0; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .q-card .opt { padding: 2px 0; font-size: 14px; }
+    .q-card .opt.right { font-weight: 800; color: #1f6b43; }
+    .vis-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .vis-card { background: #fff; border: 1px solid #e6dfd0; border-radius: 12px; padding: 10px 12px; }
+    .vis-card b { display: block; font-size: 24px; line-height: 1.1; }
+    .vis-card span { font-size: 12px; color: #6b6558; }
+    .vis-chart { display: flex; align-items: flex-end; gap: 2px; height: 130px; margin-top: 8px; padding: 6px; background: #fff; border: 1px solid #e6dfd0; border-radius: 12px; overflow-x: auto; }
+    .vis-bar { flex: 1 0 8px; min-width: 8px; background: #2d7a4f; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+    .vis-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid #ece6da; font-size: 14px; }
     #inviteScreen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     #inviteScreen .login-card { max-width: 560px; }
     .agree-box { max-height: 300px; overflow: auto; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: #fff; margin: 10px 0; }
@@ -59,7 +73,7 @@
     .btn-google { width: 100%; background: #fff; color: #1c1a17; border: 1px solid var(--border); font-weight: 700; }
     .perm-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; }
     input[type="checkbox"] { width: 18px; height: 18px; flex: none; padding: 0; margin: 0; }
-    .perm-grid label, #inviteScreen label, #smsSection label { font-weight: 500; text-align: left; }
+    .perm-grid label, #inviteScreen label, #remSection label, #annSection label { font-weight: 500; text-align: left; }
     .perm-grid label { display: flex; gap: 6px; align-items: center; font-size: 14px; }
     .team-row { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 8px 0; background: #fff; }
     .who-badge { font-size: 12px; opacity: .85; margin-right: 10px; }
@@ -732,6 +746,8 @@
         <button type="button" data-go="community">💬 Community</button>
         <button type="button" data-go="payments">💰 Payments</button>
         <button type="button" data-go="email">📧 Email list</button>
+        <button type="button" data-go="questions">📝 Questions</button>
+        <button type="button" data-go="announce">📣 Announcements</button>
       </nav>
 
       <!-- UPLOAD -->
@@ -963,8 +979,72 @@
         <div id="modBody" style="margin-top:10px"></div>
       </section>
 
+      <section class="section" data-tab="questions" id="qSection">
+        <div class="section-title">Questions</div>
+        <div class="hint" style="margin:0 0 12px">Add questions two ways: ask the drafting tool for a batch, or type one yourself. Everything starts as a <b>draft</b>. <span id="qWhoNote"></span> Students only ever see accepted questions, with nothing to show where they came from.</div>
+
+        <div class="q-box">
+          <strong>Draft a batch</strong>
+          <div class="q-grid">
+            <label>Subject<select id="qgSubject"></select></label>
+            <label>Level<select id="qgLevel"><option>JHS 1</option><option>JHS 2</option><option selected>JHS 3 (BECE)</option><option>SHS 1</option><option>SHS 2</option><option>SHS 3 (WASSCE)</option></select></label>
+            <label>How many<select id="qgCount"><option>5</option><option selected>10</option><option>15</option></select></label>
+          </div>
+          <input id="qgTopic" placeholder="Topic (for example: photosynthesis, fractions, essay writing)" style="width:100%;margin:6px 0">
+          <input id="qgNotes" placeholder="Extra instructions (optional)" style="width:100%;margin:0 0 8px">
+          <button id="qgGo" class="btn btn-green" type="button">Draft questions</button>
+          <div id="qgMsg" class="message"></div>
+        </div>
+
+        <div class="q-box">
+          <strong id="qfTitle">Type a question</strong>
+          <input type="hidden" id="qfId">
+          <div class="q-grid">
+            <label>Subject<select id="qfSubject"></select></label>
+            <label>Level<select id="qfLevel"><option value="">–</option><option>JHS 1</option><option>JHS 2</option><option>JHS 3 (BECE)</option><option>SHS 1</option><option>SHS 2</option><option>SHS 3 (WASSCE)</option></select></label>
+          </div>
+          <input id="qfTopic" placeholder="Topic (optional)" style="width:100%;margin:6px 0">
+          <textarea id="qfQuestion" placeholder="The question" style="width:100%;min-height:60px"></textarea>
+          <div id="qfOpts" class="q-opts"></div>
+          <input id="qfExplain" placeholder="Why the answer is right (optional, one sentence)" style="width:100%;margin:6px 0">
+          <button id="qfSave" class="btn btn-dark" type="button">Save as draft</button>
+          <button id="qfAccept" class="btn btn-green hidden" type="button">Save and accept</button>
+          <button id="qfClear" class="btn btn-light" type="button">Clear</button>
+          <div id="qfMsg" class="message"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 6px">
+          <strong>Review</strong>
+          <select id="qlStatus"><option value="draft">Drafts</option><option value="accepted">Accepted</option><option value="rejected">Rejected</option></select>
+          <select id="qlSubject"><option value="">All subjects</option></select>
+          <button id="qlRefresh" class="btn btn-light" type="button">Refresh</button>
+          <span id="qlCounts" class="hint"></span>
+        </div>
+        <div id="qlList"></div>
+      </section>
+
+      <section class="section" data-tab="announce" id="annSection">
+        <div class="section-title">Announcements</div>
+        <div class="hint" style="margin:0 0 12px">Post news or outside competitions. Students see them on the Announcements page. Links must start with https://. Keep it short and clear.</div>
+        <input type="hidden" id="annId">
+        <div id="annFormTitle" style="font-weight:800;margin-bottom:6px">New announcement</div>
+        <input id="annTitle" type="text" maxlength="120" placeholder="Title" style="width:100%;margin-bottom:8px">
+        <textarea id="annBody" maxlength="1200" placeholder="What students need to know" style="width:100%;min-height:90px"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="annLink" type="url" placeholder="Link (https://...)" style="flex:2;min-width:200px"><input id="annLabel" type="text" maxlength="40" placeholder="Button text, e.g. Register" style="flex:1;min-width:140px"></div>
+        <input id="annImage" type="url" placeholder="Image link (optional, https://...)" style="width:100%;margin-top:8px">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;align-items:center"><label>Deadline (optional) <input id="annDeadline" type="datetime-local"></label><label>Hide after (optional) <input id="annExpires" type="datetime-local"></label></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="annPinned" type="checkbox"> Pin to the top</label>
+        <label id="annNotifyRow" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="annNotify" type="checkbox"> Alert students who turned notifications on</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="annSave" class="btn btn-green" type="button">Save</button><button id="annClear" class="btn btn-light" type="button">Clear</button></div>
+        <div id="annMsg" class="message"></div>
+        <div style="font-weight:800;margin-top:16px">Posted</div>
+        <div id="annList"></div>
+      </section>
+
+
+
       <section class="section" data-tab="payments" id="paySection">
-        <div class="section-title">Payments (Moolre)</div>
+        <div class="section-title">Payments (Paystack)</div>
         <div class="hint" style="margin:0 0 12px">Money in, refunds and prize payouts for paid tournaments. Refunds are due when a tournament is cancelled (too few players) or someone paid but could not be registered.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <select id="payTournament"></select>
@@ -1011,7 +1091,7 @@
             <div class="form-group"><label for="trFee">Entry fee in GH₵ (0 = free)</label><input id="trFee" type="number" min="0" step="0.5" value="0"></div>
             <div class="form-group"><label for="trWinners">Number of winners</label><input id="trWinners" type="number" min="1" max="10" value="3"></div>
           </div>
-          <div class="hint">Paid entry is not switched on yet (waiting for Moolre). Keep the fee at 0 for now.</div>
+          <div class="hint">Paid entry needs the Paystack key set up (see PAYSTACK-SETUP.md). Until then keep the fee at 0.</div>
 
           <div class="form-group"><label for="trDesc">Description (optional)</label><textarea id="trDesc" maxlength="600" style="min-height:60px"></textarea></div>
           <div class="form-group"><label for="trPrize">Prizes (shown to students)</label><textarea id="trPrize" maxlength="400" style="min-height:60px" placeholder="e.g. 1st GH₵50 MoMo · 2nd data bundle · 3rd Premium for 30 days. Only for paid tournaments."></textarea></div>
@@ -1088,23 +1168,23 @@
 
       </section>
 
-      <section class="section" data-tab="compete" id="smsSection">
-        <div class="section-title">SMS to registered players (Moolre)</div>
-        <div class="hint" style="margin:0 0 12px">Texts go only to players who registered AND gave their number and agreed to SMS. Numbers are never shown here, only counts. Each SMS costs Moolre credits, so keep messages short (160 characters = 1 SMS).</div>
+      <section class="section" data-tab="compete" id="remSection">
+        <div class="section-title">Reminders to registered players (email and phone notification)</div>
+        <div class="hint" style="margin:0 0 12px">Messages go only to players who registered and have reminders on. Emails go to the Google email they signed in with, and notifications reach phones where they turned them on. You never see addresses, only counts. Gmail allows roughly 500 emails a day, so send only what is needed.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-          <select id="smsTournament"></select>
-          <button id="smsLoad" class="btn btn-dark" type="button">Load</button>
+          <select id="remTournament"></select>
+          <button id="remLoad" class="btn btn-dark" type="button">Load</button>
         </div>
-        <div id="smsInfo" class="hint" style="margin-top:10px"></div>
-        <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="smsAuto" type="checkbox" disabled> Send automatic reminders for this tournament (1 hour before, when it starts, and if it is cancelled)</label>
-        <textarea id="smsText" maxlength="306" placeholder="Message, e.g. Busy Brains: Round 2 starts in 10 minutes. Open the site and be ready!" style="width:100%;min-height:80px"></textarea>
-        <div id="smsCount" class="hint">0 characters</div>
+        <div id="remInfo" class="hint" style="margin-top:10px"></div>
+        <label style="display:flex;gap:8px;align-items:center;margin:10px 0"><input id="remAuto" type="checkbox" disabled> Send automatic reminders for this tournament (1 hour before, when it starts, and if it is cancelled)</label>
+        <input id="remSubject" type="text" maxlength="120" placeholder="Email subject (optional)" style="width:100%;margin-bottom:8px">
+        <textarea id="remText" maxlength="2000" placeholder="Message, e.g. Round 2 starts in 10 minutes. Open the site and be ready!" style="width:100%;min-height:90px"></textarea>
+        <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="remPush" type="checkbox" checked> Also send as a phone notification (uses the first 200 characters)</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
-          <button id="smsSend" class="btn btn-green" type="button" disabled>Send to everyone</button>
-          <input id="smsTestTo" type="tel" placeholder="Your number for a test" style="max-width:200px">
-          <button id="smsTest" class="btn btn-light" type="button">Send test to me</button>
+          <button id="remSend" class="btn btn-green" type="button" disabled>Send to everyone</button>
+          <button id="remTest" class="btn btn-light" type="button">Email a test to me</button>
         </div>
-        <div id="smsMsg" class="message"></div>
+        <div id="remMsg" class="message"></div>
       </section>
 
 
@@ -1369,7 +1449,7 @@ async function checkCurrentSession() {
    ========================================================= */
 
 /* ---------- who may do what ---------- */
-const ALL_PERMS = [["library","📚 Library (upload and manage PDFs)"],["compete","🏆 Tournaments, live quizzes and SMS"],["premium","💎 Premium (codes and settings)"],["community","💬 Community (moderation)"],["payments","💰 Payments (refunds and prizes)"],["email","📧 Email list"]];
+const ALL_PERMS = [["library","📚 Library (upload and manage PDFs)"],["compete","🏆 Tournaments, live quizzes and reminders"],["premium","💎 Premium (codes and settings)"],["community","💬 Community (moderation)"],["payments","💰 Payments (refunds and prizes)"],["email","📧 Email list"],["questions","📝 Questions (draft, type and review)"],["announce","📣 Announcements (post news and competitions)"]];
 let ME = null;
 function can(perm) { return !!ME && ME.perms.indexOf(perm) !== -1; }
 function showScreen(which) {
@@ -1478,8 +1558,10 @@ function showApp() {
   // load only what this person may use
   if (can("library")) loadFiles();
   if (can("premium")) loadPremiumSettings();
-  if (can("compete")) { lqLoadList(); trLoadList(); smsFill(); }
+  if (can("compete")) { lqLoadList(); trLoadList(); remFill(); }
   if (can("email")) emFillTournaments();
+  if (can("questions")) { qInit(); qLoad(); }
+  if (can("announce")) { annClear(); annLoad(); }
   if (can("payments")) payFill();
   if (can("community")) modLoad("qa");
   if (window.bbTabs) window.bbTabs.refresh();
@@ -3415,61 +3497,109 @@ document.addEventListener("click", async (e) => {
 
 
 
-/* ---------- SMS ---------- */
-async function smsFn(body) {
-  const { data, error } = await supabaseClient.functions.invoke("moolre", { body });
+/* ---------- Reminders (email + phone notification) ---------- */
+const REM_ERR = { mail_not_configured: "Add GMAIL_USER and GMAIL_APP_PASSWORD in Supabase secrets first.", gmail_login: "Gmail refused the login. Check GMAIL_USER and the app password.", send_failed: "The email could not be sent. Try again.", bad_message: "Write a message of 5 or more characters.", no_email: "Your account has no email to send the test to.", not_admin: "You do not have the Tournaments permission.", push_not_configured: "Phone notifications are not set up yet (VAPID keys)." };
+async function remFn(fn, body) {
+  const { data, error } = await supabaseClient.functions.invoke(fn, { body });
   if (error) {
     let m = ""; try { m = (await error.context.json()).error; } catch (e) {}
-    const names = { sms_not_configured: "Add MOOLRE_VASKEY and MOOLRE_SENDERID in Supabase secrets first.", bad_message: "Write a message of 5 to 306 characters.", bad_phone: "Use a Ghana mobile number like 0241234567.", not_admin: "Sign in as admin first." };
-    throw new Error(names[m] || m || "Request failed. Is the moolre function deployed?");
+    throw new Error(REM_ERR[m] || m || "Request failed. Is the " + fn + " function deployed?");
   }
+  if (data && data.ok === false && data.error) throw new Error(REM_ERR[data.error] || data.error);
   return data;
 }
-async function smsFill() {
-  const sel = document.getElementById("smsTournament");
+async function remFill() {
+  const sel = document.getElementById("remTournament");
   const { data } = await supabaseClient.rpc("admin_list_tournaments");
   sel.innerHTML = (data || []).map(t => '<option value="' + t.id + '">' + escapeHtml(t.title) + ' (' + t.status + ')</option>').join("") || '<option value="">No tournaments yet</option>';
-  if (sel.value) smsLoad();
+  if (sel.value) remLoad();
 }
-async function smsLoad() {
-  const id = document.getElementById("smsTournament").value, info = document.getElementById("smsInfo"), msg = document.getElementById("smsMsg");
-  const send = document.getElementById("smsSend"), auto = document.getElementById("smsAuto");
+async function remLoad() {
+  const id = document.getElementById("remTournament").value, info = document.getElementById("remInfo"), msg = document.getElementById("remMsg");
+  const send = document.getElementById("remSend"), auto = document.getElementById("remAuto");
   send.disabled = true; auto.disabled = true;
   if (!id) { info.textContent = ""; return; }
-  const { data, error } = await supabaseClient.rpc("admin_sms_overview", { p_tournament: id });
-  if (error) { info.textContent = ""; msg.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-sms.sql in Supabase first." : "Could not load."; msg.className = "message error"; return; }
-  info.innerHTML = "<strong>" + data.with_phone + "</strong> of " + data.registered + " registered players can receive SMS. Sent so far: " + data.sent + (data.failed ? " · problems: " + data.failed : "") +
+  const { data, error } = await supabaseClient.rpc("admin_mail_overview", { p_tournament: id });
+  if (error) { info.textContent = ""; showMessage(msg, /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-ALL.sql in Supabase first." : "Could not load.", "error"); return; }
+  info.innerHTML = "<strong>" + data.reachable + "</strong> of " + data.registered + " registered players can be reached. Sent so far: " + data.sent + (data.failed ? " · problems or no device: " + data.failed : "") +
     (data.recent && data.recent.length ? "<br>" + data.recent.map(r => escapeHtml(r.kind) + ": " + r.sent + " sent" + (r.problems ? ", " + r.problems + " problems" : "")).join(" · ") : "");
   auto.checked = !!data.auto; auto.disabled = false;
-  send.disabled = data.with_phone === 0; send.dataset.n = data.with_phone;
+  send.disabled = data.reachable === 0; send.dataset.n = data.reachable;
 }
-document.getElementById("smsLoad").addEventListener("click", smsLoad);
-document.getElementById("smsTournament").addEventListener("change", smsLoad);
-document.getElementById("smsText").addEventListener("input", (e) => {
-  const n = e.target.value.length; document.getElementById("smsCount").textContent = n + " characters · " + (n <= 160 ? "1 SMS" : "2 SMS each") + " per person";
+document.getElementById("remLoad").addEventListener("click", remLoad);
+document.getElementById("remTournament").addEventListener("change", remLoad);
+document.getElementById("remAuto").addEventListener("change", async (e) => {
+  const { error } = await supabaseClient.rpc("admin_mail_auto", { p_tournament: document.getElementById("remTournament").value, p_on: e.target.checked });
+  const msg = document.getElementById("remMsg");
+  if (error) { e.target.checked = !e.target.checked; showMessage(msg, "Could not change that.", "error"); } else showMessage(msg, e.target.checked ? "Automatic reminders are on. Make sure the 5-minute schedules are set up in Supabase." : "Automatic reminders are off.", "success");
 });
-document.getElementById("smsAuto").addEventListener("change", async (e) => {
-  const { error } = await supabaseClient.rpc("admin_sms_auto", { p_tournament: document.getElementById("smsTournament").value, p_on: e.target.checked });
-  const msg = document.getElementById("smsMsg");
-  if (error) { e.target.checked = !e.target.checked; showMessage(msg, "Could not change that.", "error"); } else showMessage(msg, e.target.checked ? "Automatic reminders are on. Make sure the 5-minute schedule is set up in Supabase." : "Automatic reminders are off.", "success");
-});
-document.getElementById("smsSend").addEventListener("click", async () => {
-  const msg = document.getElementById("smsMsg"), text = document.getElementById("smsText").value.trim(), n = document.getElementById("smsSend").dataset.n;
+document.getElementById("remSend").addEventListener("click", async () => {
+  const msg = document.getElementById("remMsg"), text = document.getElementById("remText").value.trim(), n = document.getElementById("remSend").dataset.n;
   if (text.length < 5) { showMessage(msg, "Write the message first.", "error"); return; }
-  if (!confirm("Send this SMS to " + n + " player(s)?\n\n" + text)) return;
-  showMessage(msg, "Sending…", "success");
+  if (!confirm("Send this to " + n + " player(s)?\n\n" + text)) return;
+  const tid = document.getElementById("remTournament").value; showMessage(msg, "Sending…", "success");
   try {
-    const r = await smsFn({ action: "sms_send", tournament: document.getElementById("smsTournament").value, message: text });
-    showMessage(msg, r.ok ? "Sent to " + r.sent + " player(s)." : r.sent + " sent, " + r.failed + " failed (code " + (r.code || "?") + "). Check your sender name and SMS credits in Moolre.", r.ok ? "success" : "error");
-    smsLoad();
+    const r = await remFn("mailer", { action: "send", tournament: tid, subject: document.getElementById("remSubject").value, message: text });
+    let out = r.stopped ? "Emails stopped early (" + r.stopped + "): " + r.sent + " sent." : "Emails sent to " + r.sent + " player(s)" + (r.failed ? ", " + r.failed + " failed." : ".");
+    if (document.getElementById("remPush").checked) {
+      try { const q = await remFn("push", { action: "send", tournament: tid, message: text.slice(0, 200) }); out += " Notifications: " + q.sent + " delivered."; }
+      catch (e2) { out += " Notifications not sent: " + e2.message; }
+    }
+    showMessage(msg, out, r.stopped ? "error" : "success"); remLoad();
   } catch (e) { showMessage(msg, e.message, "error"); }
 });
-document.getElementById("smsTest").addEventListener("click", async () => {
-  const msg = document.getElementById("smsMsg"), text = document.getElementById("smsText").value.trim() || "Busy Brains test message";
+document.getElementById("remTest").addEventListener("click", async () => {
+  const msg = document.getElementById("remMsg"), text = document.getElementById("remText").value.trim();
   try {
-    const r = await smsFn({ action: "sms_send", test_to: document.getElementById("smsTestTo").value, message: text.length < 5 ? "Busy Brains test message" : text });
-    showMessage(msg, r.ok ? "Test sent. Check your phone." : "Moolre said no (code " + (r.code || "?") + "): " + (r.message || ""), r.ok ? "success" : "error");
+    const r = await remFn("mailer", { action: "send", test: true, tournament: document.getElementById("remTournament").value, subject: document.getElementById("remSubject").value, message: text.length < 5 ? "Busy Brains test message" : text });
+    showMessage(msg, r.ok ? "Test sent to your own email. Check your inbox and spam." : "The test did not send.", r.ok ? "success" : "error");
   } catch (e) { showMessage(msg, e.message, "error"); }
+});
+
+/* ---------- Announcements ---------- */
+const annBox = () => document.getElementById("annList");
+const annMsg = (t, type) => showMessage(document.getElementById("annMsg"), t, type || "success");
+const annErr = (e) => /not_admin/.test(e.message || "") ? "You do not have the Announcements permission." : /does not exist|schema cache|PGRST/i.test(e.message || "") ? "Run busy-brains-ALL.sql in Supabase first." : /check constraint/i.test(e.message || "") ? "Check the title (3+ characters) and that the link starts with https://." : "Something went wrong.";
+const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); if (isNaN(d)) return ""; const z = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + "T" + z(d.getHours()) + ":" + z(d.getMinutes()); };
+const fromLocalInput = (v) => v ? new Date(v).toISOString() : "";
+function annClear() {
+  ["annId", "annTitle", "annBody", "annLink", "annLabel", "annImage", "annDeadline", "annExpires"].forEach((id) => { document.getElementById(id).value = ""; });
+  document.getElementById("annPinned").checked = false; document.getElementById("annNotify").checked = false;
+  document.getElementById("annNotifyRow").classList.remove("hidden"); document.getElementById("annFormTitle").textContent = "New announcement";
+}
+async function annLoad() {
+  const { data, error } = await supabaseClient.rpc("admin_announce_list");
+  if (error) { annBox().innerHTML = '<div class="hint">' + escapeHtml(annErr(error)) + '</div>'; return; }
+  annBox()._items = data;
+  annBox().innerHTML = data.length ? data.map((a) => '<div class="lq-event" data-aid="' + a.id + '"><div><strong>' + escapeHtml(a.title) + '</strong>' + (a.pinned ? ' 📌' : '') + (a.expired ? ' <span class="hint">(expired, hidden from students)</span>' : '') +
+    '<div class="hint">' + escapeHtml((a.body || "").slice(0, 140)) + (a.deadline ? ' · deadline ' + new Date(a.deadline).toLocaleString() : '') + (a.notified_at ? ' · alert sent' : a.notify ? ' · alert queued' : '') + '</div></div>' +
+    '<div class="actions"><button class="btn btn-light" data-aedit="1" type="button">Edit</button> <button class="btn btn-red" data-adel="1" type="button">Delete</button></div></div>').join("") : '<div class="hint">No announcements yet.</div>';
+}
+document.getElementById("annSave").addEventListener("click", async () => {
+  const item = { id: document.getElementById("annId").value || null, title: document.getElementById("annTitle").value, body: document.getElementById("annBody").value,
+    link_url: document.getElementById("annLink").value, link_label: document.getElementById("annLabel").value, image_url: document.getElementById("annImage").value,
+    deadline: fromLocalInput(document.getElementById("annDeadline").value), expires_at: fromLocalInput(document.getElementById("annExpires").value),
+    pinned: document.getElementById("annPinned").checked, notify: document.getElementById("annNotify").checked };
+  if (item.title.trim().length < 3) { annMsg("Write a title first.", "error"); return; }
+  const { error } = await supabaseClient.rpc("admin_announce_save", { p: item });
+  if (error) { annMsg(annErr(error), "error"); return; }
+  annMsg(item.notify && !item.id ? "Saved. Students with notifications on will be alerted within 5 minutes." : "Saved."); annClear(); annLoad();
+});
+document.getElementById("annClear").addEventListener("click", annClear);
+document.getElementById("annSection").addEventListener("click", async (e) => {
+  const card = e.target.closest("[data-aid]"); if (!card) return;
+  const a = annBox()._items.find((x) => String(x.id) === card.dataset.aid); if (!a) return;
+  if (e.target.dataset.adel) {
+    if (!confirm("Delete this announcement?")) return;
+    const { error } = await supabaseClient.rpc("admin_announce_delete", { p_id: a.id }); if (error) annMsg(annErr(error), "error"); else annLoad();
+  } else if (e.target.dataset.aedit) {
+    document.getElementById("annId").value = a.id; document.getElementById("annTitle").value = a.title; document.getElementById("annBody").value = a.body || "";
+    document.getElementById("annLink").value = a.link_url || ""; document.getElementById("annLabel").value = a.link_label || ""; document.getElementById("annImage").value = a.image_url || "";
+    document.getElementById("annDeadline").value = toLocalInput(a.deadline); document.getElementById("annExpires").value = toLocalInput(a.expires_at);
+    document.getElementById("annPinned").checked = !!a.pinned; document.getElementById("annNotify").checked = false;
+    document.getElementById("annNotifyRow").classList.add("hidden"); document.getElementById("annFormTitle").textContent = "Edit announcement";
+    document.getElementById("annTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
 });
 
 /* ---------- payments ---------- */
@@ -3480,8 +3610,8 @@ async function payFill() {
   sel.innerHTML = (data || []).filter(t => t.fee_ghs > 0).map(t => '<option value="' + t.id + '">' + escapeHtml(t.title) + ' (GH₵' + t.fee_ghs + ')</option>').join("") || '<option value="">No paid tournaments yet</option>';
 }
 async function payFn(body) {
-  const { data, error } = await supabaseClient.functions.invoke("moolre", { body });
-  if (error) { let m = ""; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === "payments_not_configured" ? "Add your Moolre keys in Supabase secrets first." : m || "Request failed."); }
+  const { data, error } = await supabaseClient.functions.invoke("paystack", { body });
+  if (error) { let m = ""; try { m = (await error.context.json()).error; } catch (e) {} throw new Error(m === "payments_not_configured" ? "Add PAYSTACK_SECRET_KEY in Supabase secrets first." : m === "not_admin" ? "You do not have the Payments permission." : m || "Request failed. Is the paystack function deployed?"); }
   return data;
 }
 async function payLoad() {
@@ -3490,11 +3620,13 @@ async function payLoad() {
   const { data, error } = await supabaseClient.rpc("admin_payments", { p_tournament: id });
   if (error) { msg.textContent = /does not exist|schema cache|PGRST/i.test(error.message || "") ? "Run busy-brains-payments.sql in Supabase first." : "Could not load payments."; return; }
   const money = v => "GH₵" + Number(v).toFixed(2);
-  let h = '<div><strong>Collected ' + money(data.collected) + '</strong> · refunded ' + money(data.refunded) + ' · prizes paid ' + money(data.paid_out) + '</div>';
+  let rs = null; try { const q = await supabaseClient.rpc("admin_refund_status", { p_tournament: id }); rs = q.data; } catch (e) {}
+  let h = (rs && rs.cancelled ? '<div class="hint" style="margin-bottom:8px">Cancelled tournament. Automatic refunds: <strong>' + rs.refunded + '</strong> sent · ' + rs.waiting + ' on the way · ' + rs.failed + ' failed' + (rs.last_problem ? ' (last problem: ' + escapeHtml(rs.last_problem) + ')' : '') + '. Failed ones retry every few minutes.</div>' : '') +
+    '<div><strong>Collected ' + money(data.collected) + '</strong> · refunded ' + money(data.refunded) + ' · prizes paid ' + money(data.paid_out) + '</div>';
   h += '<div style="font-weight:800;margin-top:12px">Refunds due (' + data.refund_due.length + ')</div>';
   if (data.refund_due.length) {
     h += data.refund_due.map(r => '<div class="lq-event"><div>' + escapeHtml(r.name || r.username) + ' · ' + money(r.amount) + ' · ' + escapeHtml(r.network) + ' ' + escapeHtml(r.momo) + '</div></div>').join("");
-    h += '<button class="btn btn-green" type="button" id="payRefundAll">Refund all ' + data.refund_due.length + ' via Moolre</button> <button class="btn btn-light" type="button" id="payCopyRefunds">Copy list</button>';
+    h += '<button class="btn btn-green" type="button" id="payRefundAll">Refund all ' + data.refund_due.length + ' via Paystack</button> <button class="btn btn-light" type="button" id="payCopyRefunds">Copy list</button>';
   } else h += '<div class="hint">Nobody is waiting for a refund.</div>';
   h += '<div style="font-weight:800;margin-top:12px">Winners</div>';
   h += data.winners.length ? data.winners.map(w => '<div class="lq-event" data-user="' + escapeHtml(w.username) + '"><div>#' + w.rank + ' ' + escapeHtml(w.name || w.username) + '</div><div class="actions">' +
@@ -3713,8 +3845,8 @@ async function trResults(t) {
 (function () {
   const bar = document.getElementById("tabbar");
   if (!bar) return;
-  const ORDER = ["library", "compete", "premium", "community", "payments", "email", "team"];
-  function allowed() { return ORDER.filter((t) => t === "team" ? false : can(t)); }
+  const ORDER = ["library", "compete", "premium", "community", "payments", "email", "questions", "announce", "visitors", "team"];
+  function allowed() { return ORDER.filter((t) => (t === "team" || t === "visitors") ? (ME && ME.role === "owner") : can(t)); }
   function show(name) {
     const ok = allowed();
     if (ok.indexOf(name) === -1) name = ok[0] || "library";
@@ -3736,6 +3868,85 @@ async function trResults(t) {
   // until we know who is signed in, show nothing from the tool tabs
   document.querySelectorAll(".section[data-tab]").forEach((el) => el.classList.add("tab-off"));
 })();
+
+/* ---------- Questions tab ---------- */
+const Q_SUBJECTS = [["maths","Core Mathematics"],["science","Integrated Science"],["english","English Language"],["social","Social Studies"],["physics","Physics"],["chemistry","Chemistry"],["biology","Biology"],["ict","ICT"]];
+let qReady = false;
+function qMsg(id, t, type) { showMessage(document.getElementById(id), t, type || "success"); }
+function qErr(e) {
+  const m = (e && (e.message || e.error)) || String(e || "");
+  return /not_owner/.test(m) ? "Only the owner can accept questions." : /not_allowed/.test(m) ? "You do not have the Questions permission." :
+    /bad_options/.test(m) ? "Give 4 different, non-empty options." : /subject_check|bad_subject/.test(m) ? "Choose a subject." : /check constraint/.test(m) ? "The question must be 8 to 400 characters." :
+    /not_found/.test(m) ? "That question can no longer be edited." : /does not exist|schema cache|PGRST/i.test(m) ? "Run busy-brains-content.sql in Supabase first." : (m || "Something went wrong.");
+}
+function qInit() {
+  if (qReady) return; qReady = true;
+  const opts = Q_SUBJECTS.map(([k, n]) => '<option value="' + k + '">' + n + '</option>').join("");
+  document.getElementById("qgSubject").innerHTML = opts; document.getElementById("qfSubject").innerHTML = opts;
+  document.getElementById("qlSubject").innerHTML = '<option value="">All subjects</option>' + opts;
+  document.getElementById("qfOpts").innerHTML = [0, 1, 2, 3].map((i) => '<label><input type="radio" name="qfRight" value="' + i + '"' + (i === 0 ? " checked" : "") + '><input type="text" data-qo="' + i + '" placeholder="Option ' + "ABCD"[i] + (i === 0 ? " (tick the correct one)" : "") + '"></label>').join("");
+  const owner = ME && ME.role === "owner";
+  document.getElementById("qfAccept").classList.toggle("hidden", !owner);
+  document.getElementById("qWhoNote").textContent = owner ? "You can accept or reject drafts." : "The owner reviews and accepts your drafts before they reach students.";
+}
+function qForm() {
+  return { id: document.getElementById("qfId").value || null, subject: document.getElementById("qfSubject").value, topic: document.getElementById("qfTopic").value, level: document.getElementById("qfLevel").value,
+    question: document.getElementById("qfQuestion").value, options: [0, 1, 2, 3].map((i) => document.querySelector('[data-qo="' + i + '"]').value), answer: Number(document.querySelector('input[name=qfRight]:checked').value), explanation: document.getElementById("qfExplain").value };
+}
+function qClear() {
+  document.getElementById("qfId").value = ""; ["qfTopic", "qfQuestion", "qfExplain"].forEach((i) => { document.getElementById(i).value = ""; });
+  document.querySelectorAll("[data-qo]").forEach((x) => { x.value = ""; }); document.querySelector('input[name=qfRight][value="0"]').checked = true;
+  document.getElementById("qfTitle").textContent = "Type a question"; document.getElementById("qfLevel").value = "";
+}
+async function qSave(accept) {
+  const item = qForm(); hideMessage(document.getElementById("qfMsg"));
+  if (item.question.trim().length < 8) { qMsg("qfMsg", "Type the question.", "error"); return; }
+  if (item.options.some((o) => !o.trim())) { qMsg("qfMsg", "Fill in all four options.", "error"); return; }
+  const { error } = await supabaseClient.rpc("admin_q_save", { p_item: item, p_accept: !!accept });
+  if (error) { qMsg("qfMsg", qErr(error), "error"); return; }
+  qMsg("qfMsg", accept ? "Saved and accepted." : "Saved as a draft."); qClear(); qLoad();
+}
+async function qLoad() {
+  const status = document.getElementById("qlStatus").value, subj = document.getElementById("qlSubject").value;
+  const { data, error } = await supabaseClient.rpc("admin_q_list", { p_status: status, p_subject: subj || null, p_limit: 100 });
+  const box = document.getElementById("qlList");
+  if (error) { box.innerHTML = '<div class="hint">' + escapeHtml(qErr(error)) + '</div>'; return; }
+  const c = data.counts || {}; document.getElementById("qlCounts").textContent = "Drafts " + (c.draft || 0) + " · Accepted " + (c.accepted || 0) + " · Rejected " + (c.rejected || 0);
+  const owner = ME && ME.role === "owner";
+  box.innerHTML = data.items.length ? data.items.map((q) => '<div class="q-card" data-qid="' + q.id + '"><div class="hint">' + escapeHtml((Q_SUBJECTS.find((x) => x[0] === q.subject) || [0, q.subject])[1]) + (q.level ? " · " + escapeHtml(q.level) : "") + (q.topic ? " · " + escapeHtml(q.topic) : "") + '</div><strong>' + escapeHtml(q.question) + '</strong>' +
+    q.options.map((o, i) => '<div class="opt' + (i === q.answer ? " right" : "") + '">' + "ABCD"[i] + '. ' + escapeHtml(o) + (i === q.answer ? "  ✓" : "") + '</div>').join("") + (q.explanation ? '<div class="hint">' + escapeHtml(q.explanation) + '</div>' : "") +
+    '<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">' + (q.status === "draft" || owner ? '<button class="btn btn-light" data-qedit="1" type="button">Edit</button>' : "") +
+    (owner && q.status !== "accepted" ? '<button class="btn btn-green" data-qdecide="accepted" type="button">Accept</button>' : "") + (owner && q.status !== "rejected" ? '<button class="btn btn-red" data-qdecide="rejected" type="button">Reject</button>' : "") + (owner && q.status !== "draft" ? '<button class="btn btn-light" data-qdecide="draft" type="button">Back to draft</button>' : "") + '</div></div>').join("") : '<div class="hint">Nothing here.</div>';
+  box._items = data.items;
+}
+document.getElementById("qSection").addEventListener("click", async (e) => {
+  const t = e.target; const card = t.closest("[data-qid]");
+  if (t.id === "qfSave") qSave(false); else if (t.id === "qfAccept") qSave(true); else if (t.id === "qfClear") qClear(); else if (t.id === "qlRefresh") qLoad();
+  else if (t.id === "qgGo") {
+    const msg = "qgMsg"; hideMessage(document.getElementById(msg)); t.disabled = true; qMsg(msg, "Drafting… this can take 10 to 20 seconds.", "success");
+    const { data, error } = await supabaseClient.functions.invoke("ai", { body: { action: "draft_questions", subject: document.getElementById("qgSubject").value, level: document.getElementById("qgLevel").value, count: Number(document.getElementById("qgCount").value), topic: document.getElementById("qgTopic").value, notes: document.getElementById("qgNotes").value } });
+    let err = ""; if (error) { try { err = (await error.context.json()).error || "failed"; } catch (x) { err = error.name === "FunctionsFetchError" ? "unreachable" : "failed"; } }
+    if (err || !data || !data.ok) {
+      t.disabled = false;
+      qMsg(msg, { unreachable: "Could not reach the drafting function. Deploy it in Supabase (Edge Functions, ai) with Verify JWT off.", no_key: "The Gemini key is not set. Add GEMINI_API_KEY in Supabase.", bad_key: "Google rejected the key. Check GEMINI_API_KEY.", busy: "The service is busy. Try again in a minute.", limit_reached: "You reached today's limit of 40 batches.", not_allowed: "You do not have the Questions permission.", bad_subject: "Choose a subject.", model_failed: "The drafting service failed. Try again." }[err] || "Something went wrong (" + (err || "no answer") + ").", "error"); return;
+    }
+    let saved = 0, failed = 0;
+    for (const d of data.drafts) { const r = await supabaseClient.rpc("admin_q_save", { p_item: d, p_accept: false }); if (r.error) failed++; else saved++; }
+    t.disabled = false;
+    qMsg(msg, "Added " + saved + " drafts" + (data.dropped || failed ? " (" + ((data.dropped || 0) + failed) + " were unusable and skipped)" : "") + ". Review them below before they go live.");
+    document.getElementById("qlStatus").value = "draft"; qLoad();
+  } else if (card && t.dataset.qedit) {
+    const q = card.parentElement._items.find((x) => x.id === card.dataset.qid); if (!q) return;
+    document.getElementById("qfId").value = q.id; document.getElementById("qfSubject").value = q.subject; document.getElementById("qfLevel").value = q.level || ""; document.getElementById("qfTopic").value = q.topic || "";
+    document.getElementById("qfQuestion").value = q.question; document.getElementById("qfExplain").value = q.explanation || "";
+    q.options.forEach((o, i) => { document.querySelector('[data-qo="' + i + '"]').value = o; }); document.querySelector('input[name=qfRight][value="' + q.answer + '"]').checked = true;
+    document.getElementById("qfTitle").textContent = "Edit question"; document.getElementById("qfQuestion").scrollIntoView({ behavior: "smooth", block: "center" });
+  } else if (card && t.dataset.qdecide) {
+    const { error } = await supabaseClient.rpc("admin_q_decide", { p_id: card.dataset.qid, p_status: t.dataset.qdecide });
+    if (error) { qMsg("qfMsg", qErr(error), "error"); return; } qLoad();
+  }
+});
+document.getElementById("qlStatus").addEventListener("change", qLoad); document.getElementById("qlSubject").addEventListener("change", qLoad);
 
 </script>
 
