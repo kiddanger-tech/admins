@@ -1023,6 +1023,29 @@
         <div id="qlList"></div>
       </section>
 
+      <section class="section" data-tab="questions" id="abcSection">
+        <div class="section-title">🔤 ABC Quiz topics</div>
+        <div class="hint" style="margin:0 0 12px">Students name something for every letter A to Z. Add a topic, then list the accepted answers for each letter. Students never see these lists. The more answers you add, the fairer the marking. Letters with no answers (like X) are left out of the round.</div>
+        <div id="abcList"></div>
+        <div style="font-weight:800;margin:14px 0 6px" id="abcFormTitle">New topic</div>
+        <input type="hidden" id="abcId">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="abcTitle" type="text" maxlength="40" placeholder="Topic name, e.g. Food" style="flex:2;min-width:160px">
+          <input id="abcEmoji" type="text" maxlength="4" placeholder="🔤" style="width:70px">
+          <label style="display:flex;align-items:center;gap:6px">Minutes <input id="abcMins" type="number" min="1" max="20" value="5" style="width:70px"></label>
+        </div>
+        <input id="abcBlurb" type="text" maxlength="120" placeholder="One line shown on the topic card" style="width:100%;margin-top:8px">
+        <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input id="abcActive" type="checkbox" checked> Show this topic to students</label>
+        <div class="actions" style="margin-top:8px"><button class="btn" id="abcSaveTopic" type="button">Save topic</button> <button class="btn btn-light" id="abcNew" type="button">New topic</button></div>
+        <div id="abcAnsWrap" class="hidden" style="margin-top:14px">
+          <div style="font-weight:800;margin-bottom:6px" id="abcAnsTitle">Accepted answers</div>
+          <div class="hint">One line per letter. Separate answers with | like this: <code>A: apple | avocado | ampesi</code>. Saving replaces the lines you type here and leaves other letters alone.</div>
+          <textarea id="abcAnswers" style="width:100%;min-height:340px;font-family:monospace" placeholder="A: apple | avocado&#10;B: banana | bread"></textarea>
+          <div class="actions"><button class="btn" id="abcSaveAns" type="button">Save answers</button></div>
+        </div>
+        <div class="message hidden" id="abcMsg"></div>
+      </section>
+
       <section class="section" data-tab="announce" id="annSection">
         <div class="section-title">Announcements</div>
         <div class="hint" style="margin:0 0 12px">Post news or outside competitions. Students see them on the Announcements page. Links must start with https://. Keep it short and clear.</div>
@@ -1560,7 +1583,7 @@ function showApp() {
   if (can("premium")) loadPremiumSettings();
   if (can("compete")) { lqLoadList(); trLoadList(); remFill(); }
   if (can("email")) emFillTournaments();
-  if (can("questions")) { qInit(); qLoad(); }
+  if (can("questions")) { abcLoad(); qInit(); qLoad(); }
   if (can("announce")) { annClear(); annLoad(); }
   if (can("payments")) payFill();
   if (can("community")) modLoad("qa");
@@ -3015,6 +3038,10 @@ function lqError(error) {
   return m || "Something went wrong.";
 }
 
+function whenText(d) { try { return d.toLocaleString([], { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (e) { return String(d); } }
+function startTooSoon(label, start) {
+  return label + " must start at least 1 minute from now. You entered " + whenText(start) + ", but this device's clock says it is " + whenText(new Date()) + " now. Check the date, the year and AM/PM, and that this device's date and time are correct.";
+}
 function lqMsg(el, text, type) { showMessage(el, text, type); }
 
 function lqLocalValue(date) {
@@ -3181,7 +3208,7 @@ document.getElementById("lqSave").addEventListener("click", async () => {
   const startVal = document.getElementById("lqStart").value;
   if (!startVal) { lqMsg(msg, "Choose the start date and time.", "error"); return; }
   const start = new Date(startVal);
-  if (!lqEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, "The start time must be in the future.", "error"); return; }
+  if (!lqEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, startTooSoon("The start time", start), "error"); return; }
   const title = document.getElementById("lqTitle").value.trim();
   if (title.length < 3) { lqMsg(msg, "Give the quiz a title (at least 3 letters).", "error"); return; }
   const secs = Number(document.getElementById("lqSecs").value);
@@ -3359,6 +3386,11 @@ function trAddRound(data) {
     '<div style="font-weight:800;margin-top:10px">Questions</div><div class="tr-q"></div>' +
     '<button type="button" class="btn btn-light tr-addq">+ Add question</button> ' +
     '<button type="button" class="btn btn-light tr-imp">Paste many questions</button>' +
+    '<div class="tr-bank" style="margin-top:8px;padding:8px;border:1px dashed var(--border);border-radius:10px"><div class="hint" style="margin:0 0 6px">Fill from your accepted question bank (random picks).</div>' +
+    '<div class="row"><div class="form-group"><label>Subject</label><select class="tr-bsub"><option value="maths">Mathematics</option><option value="science">Integrated Science</option><option value="english">English Language</option><option value="social">Social Studies</option><option value="physics">Physics</option><option value="chemistry">Chemistry</option><option value="biology">Biology</option><option value="ict">ICT</option></select></div>' +
+    '<div class="form-group"><label>Level</label><select class="tr-blev"><option value="">Any level</option><option>JHS1</option><option>JHS2</option><option>JHS3</option><option>SHS1</option><option>SHS2</option><option>SHS3</option></select></div>' +
+    '<div class="form-group"><label>How many</label><input type="number" class="tr-bn" min="1" max="40" value="10"></div></div>' +
+    '<button type="button" class="btn btn-light tr-bgo">Add from bank</button> <span class="hint tr-bmsg"></span></div>' +
     '<div class="tr-impbox hidden" style="margin-top:8px"><div class="hint">One question per block, blank line between. Put * before the right option. Gap question: question = answer | other answer.</div>' +
     '<textarea class="tr-imptext" style="width:100%;min-height:140px;font:12px monospace" placeholder="What is 7 x 8?&#10;A) 54&#10;*B) 56&#10;C) 64&#10;&#10;Capital of Ghana? = Accra"></textarea>' +
     '<button type="button" class="btn btn-green tr-impgo">Add these questions</button> <span class="hint tr-impmsg"></span></div>';
@@ -3385,6 +3417,23 @@ function trAddRound(data) {
       box.querySelector(".tr-imptext").value = "";
       msg.textContent = "Added " + qs.length + " question(s).";
     } catch (e) { msg.textContent = e.message; }
+  });
+  const bankMap = { maths: "maths", science: "science", gk: "social", literature: "english", stem: "ict" };
+  box.querySelector(".tr-bsub").value = bankMap[document.getElementById("trTrack").value] || "maths";
+  box.querySelector(".tr-bgo").addEventListener("click", async () => {
+    const msg = box.querySelector(".tr-bmsg"), btn = box.querySelector(".tr-bgo");
+    msg.textContent = "Loading…"; btn.disabled = true;
+    try {
+      const { data, error } = await supabaseClient.rpc("admin_bank_pick", { p_subject: box.querySelector(".tr-bsub").value, p_level: box.querySelector(".tr-blev").value || null, p_n: +box.querySelector(".tr-bn").value || 10 });
+      if (error) throw error;
+      const qs = Array.isArray(data) ? data : [];
+      if (!qs.length) { msg.textContent = "No accepted questions for that subject and level yet. Accept some in the Questions tab first."; return; }
+      cont.querySelectorAll(".lq-card").forEach(c => { const t = c.querySelector(".lq-text"); if (t && !t.value.trim()) c.remove(); });
+      qs.forEach(q => lqAddQuestion({ type: "mc", q: q.q, options: q.options, answer: q.answer, accepted: [], secs: null }, cont));
+      lqRenumber(cont);
+      msg.textContent = "Added " + qs.length + " question(s). Check them before saving.";
+    } catch (e) { msg.textContent = /not_admin/.test((e && e.message) || "") ? "You do not have permission for this." : "Could not load questions. Make sure busy-brains-ALL.sql has been run."; }
+    finally { btn.disabled = false; }
   });
   box.querySelector(".tr-del").addEventListener("click", () => {
     if (document.querySelectorAll("#trRounds .tr-round").length > 1) { box.remove(); trRoundTitle(); }
@@ -3429,7 +3478,7 @@ document.getElementById("trSave").addEventListener("click", async () => {
   if (val("trTitle").length < 3) { lqMsg(msg, "Give the tournament a title (at least 3 letters).", "error"); return; }
   if (!val("trStart")) { lqMsg(msg, "Choose when round 1 starts.", "error"); return; }
   const start = new Date(val("trStart"));
-  if (!trEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, "Round 1 must start in the future.", "error"); return; }
+  if (!trEditId && start.getTime() < Date.now() + 60000) { lqMsg(msg, startTooSoon("Round 1", start), "error"); return; }
   const reg = val("trRegOpens") ? new Date(val("trRegOpens")) : null;
   if (reg && reg.getTime() >= start.getTime()) { lqMsg(msg, "Registration must open before round 1 starts.", "error"); return; }
   const [brk, pub] = val("trBreak").split("|").map(Number);
@@ -3554,6 +3603,60 @@ document.getElementById("remTest").addEventListener("click", async () => {
     const r = await remFn("mailer", { action: "send", test: true, tournament: document.getElementById("remTournament").value, subject: document.getElementById("remSubject").value, message: text.length < 5 ? "Busy Brains test message" : text });
     showMessage(msg, r.ok ? "Test sent to your own email. Check your inbox and spam." : "The test did not send.", r.ok ? "success" : "error");
   } catch (e) { showMessage(msg, e.message, "error"); }
+});
+
+/* ---------- ABC Quiz topics ---------- */
+const abcMsg = (t, type) => showMessage(document.getElementById("abcMsg"), t, type || "success");
+const abcErr = (e) => /not_allowed/.test(e.message || "") ? "You do not have the Questions permission." : /does not exist|schema cache|PGRST/i.test(e.message || "") ? "Run busy-brains-ALL.sql in Supabase first." : (e.message || "Something went wrong.");
+function abcClear() {
+  ["abcId", "abcTitle", "abcEmoji", "abcBlurb"].forEach((id) => { document.getElementById(id).value = ""; });
+  document.getElementById("abcMins").value = 5; document.getElementById("abcActive").checked = true;
+  document.getElementById("abcFormTitle").textContent = "New topic"; document.getElementById("abcAnsWrap").classList.add("hidden"); document.getElementById("abcAnswers").value = "";
+}
+async function abcLoad() {
+  const box = document.getElementById("abcList");
+  const { data, error } = await supabaseClient.rpc("admin_abc_topics");
+  if (error) { box.innerHTML = '<div class="hint">' + escapeHtml(abcErr(error)) + '</div>'; return; }
+  window.__abcTopics = data || [];
+  box.innerHTML = (data || []).map((t, i) => '<div class="card" style="margin:6px 0;padding:10px"><b>' + escapeHtml((t.emoji || "") + " " + t.title) + '</b>' + (t.active ? "" : ' <span class="hint">(hidden)</span>') +
+    '<div class="hint">' + t.letters + ' letters · ' + t.answers + ' accepted answers · ' + Math.round(t.secs / 60) + ' min</div>' +
+    '<div class="actions"><button class="btn btn-light" data-abcedit="' + i + '" type="button">Edit and add answers</button> <button class="btn btn-red" data-abcdel="' + i + '" type="button">Delete</button></div></div>').join("") || '<div class="hint">No topics yet.</div>';
+}
+async function abcEdit(t) {
+  document.getElementById("abcId").value = t.id; document.getElementById("abcTitle").value = t.title; document.getElementById("abcEmoji").value = t.emoji || "";
+  document.getElementById("abcBlurb").value = t.blurb || ""; document.getElementById("abcMins").value = Math.round(t.secs / 60); document.getElementById("abcActive").checked = !!t.active;
+  document.getElementById("abcFormTitle").textContent = "Edit topic";
+  document.getElementById("abcAnsTitle").textContent = "Accepted answers for " + t.title;
+  document.getElementById("abcAnsWrap").classList.remove("hidden");
+  const { data, error } = await supabaseClient.rpc("admin_abc_get", { p_topic: t.id });
+  document.getElementById("abcAnswers").value = error ? "" : (data || "");
+  if (error) abcMsg(abcErr(error), "error");
+  document.getElementById("abcFormTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.getElementById("abcList").addEventListener("click", async (e) => {
+  const ed = e.target.closest("[data-abcedit]"), dl = e.target.closest("[data-abcdel]");
+  if (ed) abcEdit(window.__abcTopics[+ed.dataset.abcedit]);
+  if (dl) {
+    const t = window.__abcTopics[+dl.dataset.abcdel];
+    if (!confirm("Delete the topic " + t.title + " and all its answers?")) return;
+    const { error } = await supabaseClient.rpc("admin_abc_topic_delete", { p_id: t.id });
+    if (error) abcMsg(abcErr(error), "error"); else { abcClear(); abcLoad(); }
+  }
+});
+document.getElementById("abcNew").addEventListener("click", abcClear);
+document.getElementById("abcSaveTopic").addEventListener("click", async () => {
+  const mins = Math.max(1, Math.min(20, +document.getElementById("abcMins").value || 5));
+  const { data, error } = await supabaseClient.rpc("admin_abc_topic_save", { p_id: document.getElementById("abcId").value || null, p_title: document.getElementById("abcTitle").value,
+    p_emoji: document.getElementById("abcEmoji").value, p_blurb: document.getElementById("abcBlurb").value, p_secs: mins * 60, p_active: document.getElementById("abcActive").checked });
+  if (error) { abcMsg(/bad_title/.test(error.message) ? "Write a topic name first." : abcErr(error), "error"); return; }
+  document.getElementById("abcId").value = data; document.getElementById("abcAnsWrap").classList.remove("hidden");
+  document.getElementById("abcFormTitle").textContent = "Edit topic";
+  abcMsg("Topic saved. Now add the accepted answers below."); abcLoad();
+});
+document.getElementById("abcSaveAns").addEventListener("click", async () => {
+  const { data, error } = await supabaseClient.rpc("admin_abc_set", { p_topic: document.getElementById("abcId").value, p_text: document.getElementById("abcAnswers").value });
+  if (error) { abcMsg(abcErr(error), "error"); return; }
+  abcMsg("Saved " + data.added + " answers on " + data.letters + " letters." + (data.skipped ? " " + data.skipped + " were skipped because they did not start with their letter or were repeated." : "")); abcLoad();
 });
 
 /* ---------- Announcements ---------- */
@@ -3925,10 +4028,10 @@ document.getElementById("qSection").addEventListener("click", async (e) => {
   else if (t.id === "qgGo") {
     const msg = "qgMsg"; hideMessage(document.getElementById(msg)); t.disabled = true; qMsg(msg, "Drafting… this can take 10 to 20 seconds.", "success");
     const { data, error } = await supabaseClient.functions.invoke("ai", { body: { action: "draft_questions", subject: document.getElementById("qgSubject").value, level: document.getElementById("qgLevel").value, count: Number(document.getElementById("qgCount").value), topic: document.getElementById("qgTopic").value, notes: document.getElementById("qgNotes").value } });
-    let err = ""; if (error) { try { err = (await error.context.json()).error || "failed"; } catch (x) { err = error.name === "FunctionsFetchError" ? "unreachable" : "failed"; } }
+    let err = "", det = ""; if (error) { try { const eb = await error.context.json(); err = eb.error || "failed"; det = eb.detail || ""; } catch (x) { err = error.name === "FunctionsFetchError" ? "unreachable" : "failed"; } }
     if (err || !data || !data.ok) {
       t.disabled = false;
-      qMsg(msg, { unreachable: "Could not reach the drafting function. Deploy it in Supabase (Edge Functions, ai) with Verify JWT off.", no_key: "The Gemini key is not set. Add GEMINI_API_KEY in Supabase.", bad_key: "Google rejected the key. Check GEMINI_API_KEY.", busy: "The service is busy. Try again in a minute.", limit_reached: "You reached today's limit of 40 batches.", not_allowed: "You do not have the Questions permission.", bad_subject: "Choose a subject.", model_failed: "The drafting service failed. Try again." }[err] || "Something went wrong (" + (err || "no answer") + ").", "error"); return;
+      qMsg(msg, ({ unreachable: "Could not reach the drafting function. Deploy it in Supabase (Edge Functions, ai) with Verify JWT off.", no_key: "The Gemini key is not set. Add GEMINI_API_KEY in Supabase.", bad_key: "Google rejected the key. Check GEMINI_API_KEY.", busy: "The service is busy. Try again in a minute.", limit_reached: "You reached today's limit of 40 batches.", not_allowed: "You do not have the Questions permission.", bad_subject: "Choose a subject.", model_failed: "The drafting service failed. Try again." }[err] || "Something went wrong (" + (err || "no answer") + ").") + (det ? " Details from Google: " + det : ""), "error"); return;
     }
     let saved = 0, failed = 0;
     for (const d of data.drafts) { const r = await supabaseClient.rpc("admin_q_save", { p_item: d, p_accept: false }); if (r.error) failed++; else saved++; }
